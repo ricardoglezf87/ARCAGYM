@@ -1502,6 +1502,7 @@ legend {
 }
 
 .anatomy-base {
+  mix-blend-mode: multiply;
   display: block;
   width: 100%;
   height: auto;
