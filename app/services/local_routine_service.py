@@ -67,9 +67,9 @@ DUMBBELL_ROUTINE_DAYS = [
         "name": "Dia A",
         "focus": "Enfasis en pecho y cuadriceps con mancuernas",
         "exercises": [
-            ("Zancada bulgara", "4", "12-15"),
+            ("Sentadilla bulgara", "4", "12-15"),
             ("Press de banca con mancuernas", "4", "8-12"),
-            ("Pullover con mancuerna para dorsales", "4", "10-12"),
+            ("Pullover con mancuerna", "4", "10-12"),
             ("Remo con mancuerna a una mano", "3", "10-12"),
             ("Aperturas con mancuernas en banco plano", "3", "12-15"),
             ("Pajaros con mancuernas", "3", "15"),
@@ -84,7 +84,7 @@ DUMBBELL_ROUTINE_DAYS = [
         "exercises": [
             ("Peso muerto rumano con mancuernas", "3", "10-12"),
             ("Hip thrust con mancuerna", "3", "10-12"),
-            ("Zancada bulgara", "3", "15"),
+            ("Sentadilla bulgara", "3", "15"),
             ("Remo con mancuerna a una mano", "4", "10-12"),
             ("Press sentado con mancuernas", "3", "8-12"),
             ("Pajaros con mancuernas", "3", "12-15"),
@@ -97,9 +97,9 @@ DUMBBELL_ROUTINE_DAYS = [
         "name": "Dia C",
         "focus": "Enfasis en hipertrofia general con mancuernas",
         "exercises": [
-            ("Zancada bulgara", "4", "12-15"),
+            ("Sentadilla bulgara", "4", "12-15"),
             ("Press inclinado con mancuernas", "3", "8-12"),
-            ("Pullover con mancuerna para dorsales", "3", "10-12"),
+            ("Pullover con mancuerna", "3", "10-12"),
             ("Remo con mancuerna a una mano", "3", "10-12"),
             ("Aperturas con mancuernas en banco plano", "2", "12-15"),
             ("Pajaros con mancuernas", "2", "15"),
