@@ -35,6 +35,11 @@
         link.href = option.dataset.detailUrl;
       }
     }
+    const search = preview.querySelector("[data-exercise-preview-search]");
+    if (search && option) {
+      const query = new URLSearchParams({ tbm: "isch", tbs: "itp:animated", q: `${option.textContent.trim()} ejercicio gif` });
+      search.href = `https://www.google.com/search?${query}`;
+    }
     const toggle = scope?.querySelector("[data-exercise-preview-toggle]");
     if (toggle) {
       toggle.hidden = !canShow;

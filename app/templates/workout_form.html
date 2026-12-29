@@ -184,6 +184,7 @@
               <strong data-exercise-preview-name></strong>
               <span data-exercise-preview-meta></span>
               <a class="button ghost compact" data-exercise-preview-link href="#">Ver ficha</a>
+              <a class="button ghost compact" data-exercise-preview-search target="_blank" rel="noopener" href="#">Buscar GIF</a>
             </div>
           </div>
           <input type="hidden" name="exercise_notes" value="{{ entry.notes or '' }}">
@@ -258,6 +259,7 @@
         <strong data-exercise-preview-name></strong>
         <span data-exercise-preview-meta></span>
         <a class="button ghost compact" data-exercise-preview-link href="#">Ver ficha</a>
+        <a class="button ghost compact" data-exercise-preview-search target="_blank" rel="noopener" href="#">Buscar GIF</a>
       </div>
     </div>
     <input type="hidden" name="exercise_notes">
@@ -302,5 +304,5 @@
   </tr>
 </template>
 
-<script src="{{ url_for('static', path='/js/workout_form.js') }}?v=20261229-picker-calories"></script>
+<script src="{{ url_for('static', path='/js/workout_form.js') }}?v=20261229-anatomy"></script>
 {% endblock %}

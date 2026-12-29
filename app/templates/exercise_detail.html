@@ -8,6 +8,7 @@
     {% else %}
       <div class="exercise-placeholder large">{{ exercise.primary_muscle[:2]|upper }}</div>
     {% endif %}
+    <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&amp;tbs=itp:animated&amp;q={{ (exercise.name ~ ' ejercicio gif')|urlencode }}">Buscar GIF en internet</a>
     <a class="button ghost" href="/exercises">Volver a biblioteca</a>
   </aside>
   <article class="detail-copy">
