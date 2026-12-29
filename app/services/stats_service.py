@@ -115,7 +115,7 @@ def build_stats(
             )
 
             current_pr = prs.get(exercise.name)
-            if not current_pr or best_1rm > current_pr["estimated_1rm"]:
+            if exercise.exercise_type != "cardio" and (not current_pr or best_1rm > current_pr["estimated_1rm"]):
                 best_set = max(sets, key=lambda item: epley_1rm(item.weight or 0, item.reps or 0))
                 prs[exercise.name] = {
                     "exercise": exercise.name,

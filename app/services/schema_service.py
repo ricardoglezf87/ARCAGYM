@@ -4,6 +4,12 @@ from sqlalchemy import Engine, inspect, text
 WORKOUT_SESSION_SCHEMA_COLUMNS = {
     "saved_routine_id": "INTEGER",
     "routine_day_name": "VARCHAR(120)",
+    "calories": "INTEGER",
+    "calories_manual": "BOOLEAN",
+}
+
+EXERCISE_SET_SCHEMA_COLUMNS = {
+    "duration_minutes": "FLOAT",
 }
 
 DIET_ENTRY_SCHEMA_COLUMNS = {
@@ -23,6 +29,14 @@ def ensure_schema_upgrades(engine: Engine) -> None:
         pending_alters.extend(
             ("workout_sessions", column_name, ddl_type)
             for column_name, ddl_type in WORKOUT_SESSION_SCHEMA_COLUMNS.items()
+            if column_name not in existing_columns
+        )
+
+    if "exercise_sets" in table_names:
+        existing_columns = {column["name"] for column in inspector.get_columns("exercise_sets")}
+        pending_alters.extend(
+            ("exercise_sets", column_name, ddl_type)
+            for column_name, ddl_type in EXERCISE_SET_SCHEMA_COLUMNS.items()
             if column_name not in existing_columns
         )
 

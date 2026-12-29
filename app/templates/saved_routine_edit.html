@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_exercise_option.html" import exercise_option %}
 {% block title %}Editar {{ routine.title }} | ARCA Gym{% endblock %}
 {% block content %}
 <section class="page-heading">
@@ -36,9 +37,9 @@
           {% for routine_exercise in day.exercises %}
             <div class="routine-edit-exercise">
               <label>Ejercicio
-                <select name="exercise_id_{{ day.id }}" required data-searchable-select data-exercise-select data-search-placeholder="Buscar ejercicio">
+                <select name="exercise_id_{{ day.id }}" required data-exercise-picker data-exercise-select>
                   {% for exercise in exercises %}
-                    <option value="{{ exercise.id }}" data-search="{{ exercise.name }} {{ exercise.primary_muscle }} {{ exercise.exercise_type }} {{ exercise.equipment or '' }}" data-meta="{{ exercise.primary_muscle }} · {{ exercise.equipment or 'Sin material' }}" data-image-url="{{ exercise.image_url or '' }}" data-image-alt="{{ exercise.image_alt or exercise.name }}" data-detail-url="/exercises/{{ exercise.id }}" {% if exercise.id == routine_exercise.exercise_id %}selected{% endif %}>{{ exercise.name }} ({{ exercise.primary_muscle }})</option>
+                    {{ exercise_option(exercise, exercise.id == routine_exercise.exercise_id) }}
                   {% endfor %}
                 </select>
                 <button type="button" class="button ghost compact" data-exercise-preview-toggle aria-expanded="false">Ver imagen</button>
@@ -91,9 +92,9 @@
 <template id="routineExerciseTemplate">
   <div class="routine-edit-exercise">
     <label>Ejercicio
-      <select data-field="exercise_id" required data-searchable-select data-exercise-select data-search-placeholder="Buscar ejercicio">
+      <select data-field="exercise_id" required data-exercise-picker data-exercise-select>
         {% for exercise in exercises %}
-          <option value="{{ exercise.id }}" data-search="{{ exercise.name }} {{ exercise.primary_muscle }} {{ exercise.exercise_type }} {{ exercise.equipment or '' }}" data-meta="{{ exercise.primary_muscle }} · {{ exercise.equipment or 'Sin material' }}" data-image-url="{{ exercise.image_url or '' }}" data-image-alt="{{ exercise.image_alt or exercise.name }}" data-detail-url="/exercises/{{ exercise.id }}">{{ exercise.name }} ({{ exercise.primary_muscle }})</option>
+          {{ exercise_option(exercise, false) }}
         {% endfor %}
       </select>
       <button type="button" class="button ghost compact" data-exercise-preview-toggle aria-expanded="false">Ver imagen</button>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_exercise_option.html" import exercise_option %}
 {% block title %}{% if mode == "edit" %}Editar{% else %}Nuevo{% endif %} entrenamiento | ARCA Gym{% endblock %}
 {% block content %}
 <section class="page-heading">
@@ -49,7 +50,7 @@
   <button type="button" class="button ghost compact" data-draft-discard>Descartar borrador</button>
 </div>
 
-<form method="post" class="workout-form" data-workout-draft-base="arcagym:workout-draft:{{ user.id }}:{{ mode }}:{% if session %}{{ session.id }}{% else %}new{% endif %}">
+<form method="post" class="workout-form" data-body-weight="{{ body_weight }}" data-workout-draft-base="arcagym:workout-draft:{{ user.id }}:{{ mode }}:{% if session %}{{ session.id }}{% else %}new{% endif %}">
   <input type="hidden" name="saved_routine_id" value="{{ current_routine.id if current_routine else '' }}">
   <input type="hidden" name="routine_day_name" value="{{ current_day_name }}">
   <section class="form-grid two compact">
@@ -58,6 +59,11 @@
     </label>
     <label>Notas de sesion
       <input name="notes" value="{{ session.notes if session else '' }}" placeholder="Energia, molestias, objetivo del dia">
+    </label>
+    <label>Calorias de la sesion (kcal)
+      <input name="calories" type="number" min="0" max="20000" step="1" value="{{ session.calories if session and session.calories_manual else '' }}" placeholder="Automatico" data-session-calories>
+      <input type="hidden" name="calories_manual" value="{{ '1' if session and session.calories_manual else '0' }}">
+      <small class="muted" data-calories-help aria-live="polite"></small>
     </label>
   </section>
 
@@ -185,13 +191,13 @@
         {% set exercise_index = loop.index0 %}
         <section class="workout-exercise" data-exercise-index="{{ exercise_index }}">
           <div class="workout-exercise-head">
-            <label>Ejercicio
-              <select name="exercise_id" required data-searchable-select data-exercise-select data-search-placeholder="Buscar ejercicio">
+            <div class="exercise-field"><span>Ejercicio</span>
+              <select name="exercise_id" required data-exercise-picker data-exercise-select>
                 {% for exercise in exercises %}
-                  <option value="{{ exercise.id }}" data-last-weight="{{ last_weights.get(exercise.id, 0) }}" data-primary-muscle="{{ exercise.primary_muscle }}" data-secondary-muscles="{{ exercise.secondary_muscles or '' }}" data-search="{{ exercise.name }} {{ exercise.primary_muscle }} {{ exercise.exercise_type }} {{ exercise.equipment or '' }}" data-meta="{{ exercise.primary_muscle }} · {{ exercise.equipment or 'Sin material' }}" data-image-url="{{ exercise.image_url or '' }}" data-image-alt="{{ exercise.image_alt or exercise.name }}" data-detail-url="/exercises/{{ exercise.id }}" {% if exercise.id == entry.exercise_id %}selected{% endif %}>{{ exercise.name }} ({{ exercise.primary_muscle }})</option>
+                  {{ exercise_option(exercise, exercise.id == entry.exercise_id, last_weights.get(exercise.id, 0)) }}
                 {% endfor %}
               </select>
-            </label>
+            </div>
             <div class="workout-exercise-actions">
               <button type="button" class="button ghost compact" data-exercise-preview-toggle aria-expanded="false">Ver imagen</button>
               <button type="button" class="button ghost remove-exercise">Quitar</button>
@@ -212,8 +218,9 @@
                 <tr>
                   <th>Serie</th>
                   <th>Hecha</th>
-                  <th>Peso</th>
-                  <th>Reps</th>
+                  <th class="col-strength">Peso</th>
+                  <th class="col-strength">Reps</th>
+                  <th class="col-time">Minutos</th>
                   <th></th>
                 </tr>
               </thead>
@@ -226,8 +233,9 @@
                         <span aria-hidden="true">✓</span>
                       </button>
                     </td>
-                    <td><input data-set-field="weight" name="set_weight_{{ exercise_index }}" type="number" step="0.1" min="0" value="{{ set.weight }}"></td>
-                    <td><input data-set-field="reps" name="set_reps_{{ exercise_index }}" type="number" min="1" value="{{ set.reps }}" required></td>
+                    <td class="col-strength"><input data-set-field="weight" name="set_weight_{{ exercise_index }}" type="number" step="0.1" min="0" value="{{ set.weight }}"></td>
+                    <td class="col-strength"><input data-set-field="reps" name="set_reps_{{ exercise_index }}" type="number" min="1" value="{{ set.reps }}" required></td>
+                    <td class="col-time"><input data-set-field="duration" name="set_duration_{{ exercise_index }}" type="number" step="0.5" min="0.5" max="1440" value="{{ '%g'|format(set.duration_minutes) if set.duration_minutes else '' }}" aria-label="Minutos"></td>
                     <td>
                       <input type="hidden" data-set-field="rest" name="set_rest_{{ exercise_index }}" value="{{ set.rest_seconds or '' }}">
                       <input type="hidden" data-set-field="notes" name="set_notes_{{ exercise_index }}" value="{{ set.notes or '' }}">
@@ -238,7 +246,10 @@
               </tbody>
             </table>
           </div>
-          <button type="button" class="button ghost add-set">Anadir serie</button>
+          <div class="exercise-footer">
+            <button type="button" class="button ghost add-set">Anadir serie</button>
+            <span class="muted" data-exercise-calories></span>
+          </div>
         </section>
       {% endfor %}
     {% endif %}
@@ -254,13 +265,13 @@
 <template id="exerciseBlockTemplate">
   <section class="workout-exercise" data-exercise-index="0">
     <div class="workout-exercise-head">
-      <label>Ejercicio
-        <select name="exercise_id" required data-searchable-select data-exercise-select data-search-placeholder="Buscar ejercicio">
+      <div class="exercise-field"><span>Ejercicio</span>
+        <select name="exercise_id" required data-exercise-picker data-exercise-select>
           {% for exercise in exercises %}
-            <option value="{{ exercise.id }}" data-last-weight="{{ last_weights.get(exercise.id, 0) }}" data-primary-muscle="{{ exercise.primary_muscle }}" data-secondary-muscles="{{ exercise.secondary_muscles or '' }}" data-search="{{ exercise.name }} {{ exercise.primary_muscle }} {{ exercise.exercise_type }} {{ exercise.equipment or '' }}" data-meta="{{ exercise.primary_muscle }} · {{ exercise.equipment or 'Sin material' }}" data-image-url="{{ exercise.image_url or '' }}" data-image-alt="{{ exercise.image_alt or exercise.name }}" data-detail-url="/exercises/{{ exercise.id }}">{{ exercise.name }} ({{ exercise.primary_muscle }})</option>
+            {{ exercise_option(exercise, false, last_weights.get(exercise.id, 0)) }}
           {% endfor %}
         </select>
-      </label>
+      </div>
       <div class="workout-exercise-actions">
         <button type="button" class="button ghost compact" data-exercise-preview-toggle aria-expanded="false">Ver imagen</button>
         <button type="button" class="button ghost remove-exercise">Quitar</button>
@@ -281,15 +292,19 @@
           <tr>
             <th>Serie</th>
             <th>Hecha</th>
-            <th>Peso</th>
-            <th>Reps</th>
+            <th class="col-strength">Peso</th>
+            <th class="col-strength">Reps</th>
+            <th class="col-time">Minutos</th>
             <th></th>
           </tr>
         </thead>
         <tbody class="sets-body"></tbody>
       </table>
     </div>
-    <button type="button" class="button ghost add-set">Anadir serie</button>
+    <div class="exercise-footer">
+      <button type="button" class="button ghost add-set">Anadir serie</button>
+      <span class="muted" data-exercise-calories></span>
+    </div>
   </section>
 </template>
 
@@ -301,8 +316,9 @@
         <span aria-hidden="true">✓</span>
       </button>
     </td>
-    <td><input data-set-field="weight" type="number" step="0.1" min="0" value="0"></td>
-    <td><input data-set-field="reps" type="number" min="1" value="10" required></td>
+    <td class="col-strength"><input data-set-field="weight" type="number" step="0.1" min="0" value="0"></td>
+    <td class="col-strength"><input data-set-field="reps" type="number" min="1" value="10" required></td>
+    <td class="col-time"><input data-set-field="duration" type="number" step="0.5" min="0.5" max="1440" value="10" aria-label="Minutos"></td>
     <td>
       <input type="hidden" data-set-field="rest">
       <input type="hidden" data-set-field="notes">
@@ -311,5 +327,5 @@
   </tr>
 </template>
 
-<script src="{{ url_for('static', path='/js/workout_form.js') }}?v=20261109-muscle-map-realistic-v4"></script>
+<script src="{{ url_for('static', path='/js/workout_form.js') }}?v=20261229-picker-calories"></script>
 {% endblock %}

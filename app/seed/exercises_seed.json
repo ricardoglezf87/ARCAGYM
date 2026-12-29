@@ -21348,6 +21348,44 @@
       "safety": "Evita este ejercicio si provoca dolor en hombros o codos.",
       "image_url": null,
       "source": "Base local propia"
+    },
+    {
+      "slug": "boxeo-ritmico-videojuego",
+      "name": "Boxeo al ritmo de la música (videojuego)",
+      "category_label": "Cardio",
+      "primary_muscle": "Sistema cardiovascular",
+      "secondary_muscles": [
+        "Deltoides anterior",
+        "Tríceps braquial",
+        "Oblicuos",
+        "Core"
+      ],
+      "exercise_type": "Cardio",
+      "equipment": [
+        "Peso corporal",
+        "Videojuego"
+      ],
+      "movement_pattern": "Acondicionamiento",
+      "instructions": [
+        "Despeja el espacio a tu alrededor.",
+        "Colócate en guardia, con un pie adelantado y las rodillas flexionadas.",
+        "Golpea al aire siguiendo el ritmo del juego, girando cadera y tronco.",
+        "Vuelve a la guardia después de cada golpe."
+      ],
+      "common_errors": [
+        "Bloquear el codo al final del golpe.",
+        "Golpear solo con el brazo, sin girar la cadera.",
+        "Bajar la guardia y quedarse rígido."
+      ],
+      "technique_tips": [
+        "Suelta el aire con cada golpe.",
+        "Mantén el abdomen activo."
+      ],
+      "image_alt": "Persona boxeando al aire al ritmo de la música",
+      "level": "principiante",
+      "safety": "Calienta hombros y muñecas y para si notas dolor articular o mareo.",
+      "image_url": null,
+      "source": "Base local propia"
     }
   ],
   "additional_exercise_names_to_expand": {},
