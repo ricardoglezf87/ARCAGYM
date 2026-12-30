@@ -13,7 +13,7 @@
     const link = preview.querySelector("[data-exercise-preview-link]");
     const imageUrl = option?.dataset.imageUrl || "";
     const isTogglePreview = preview.dataset.exercisePreviewMode === "toggle";
-    const canShow = Boolean(option && option.value && imageUrl);
+    const canShow = Boolean(option && option.value);
 
     preview.hidden = !canShow || (isTogglePreview && preview.dataset.previewOpen !== "true");
     if (name) {
@@ -35,12 +35,17 @@
         link.href = option.dataset.detailUrl;
       }
     }
+    const search = preview.querySelector("[data-exercise-preview-search]");
+    if (search && option) {
+      const query = new URLSearchParams({ tbm: "isch", tbs: "itp:animated", q: `${option.textContent.trim()} ejercicio gif` });
+      search.href = `https://www.google.com/search?${query}`;
+    }
     const toggle = scope?.querySelector("[data-exercise-preview-toggle]");
     if (toggle) {
       toggle.hidden = !canShow;
       toggle.disabled = !canShow;
       toggle.setAttribute("aria-expanded", String(!preview.hidden));
-      toggle.textContent = preview.hidden ? "Ver imagen" : "Ocultar imagen";
+      toggle.textContent = preview.hidden ? "Ver detalle" : "Ocultar detalle";
     }
   }
 

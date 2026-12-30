@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.dependencies import require_user, templates
 from app.models import (
+    BodyMeasurement,
     Exercise,
     ExerciseSet,
     SavedRoutine,
@@ -77,6 +78,31 @@ def _rest_seconds(value: str | None) -> int | None:
     return amount
 
 
+def _is_timed(exercise: Exercise) -> bool:
+    return exercise.exercise_type == "cardio"
+
+
+def _calories_from_form(form: FormData) -> tuple[int | None, bool]:
+    value = _float_or_none(str(form.get("calories") or ""))
+    if value is None or not 0 <= value <= 20000:
+        return None, False
+    return round(value), form.get("calories_manual") == "1"
+
+
+def _body_weight(db: Session, user: User, on_date: date) -> float:
+    measured = db.scalars(
+        select(BodyMeasurement.weight_kg)
+        .where(
+            BodyMeasurement.user_id == user.id,
+            BodyMeasurement.weight_kg.is_not(None),
+            BodyMeasurement.date <= on_date,
+        )
+        .order_by(BodyMeasurement.date.desc(), BodyMeasurement.id.desc())
+        .limit(1)
+    ).first()
+    return measured or user.body_weight_kg or 75
+
+
 def _parse_workout_form(form: FormData, db: Session) -> tuple[date | None, str | None, list[WorkoutExercise], str | None]:
     try:
         session_date = date.fromisoformat(str(form.get("date")))
@@ -105,11 +131,21 @@ def _parse_workout_form(form: FormData, db: Session) -> tuple[date | None, str |
         rests = form.getlist(f"set_rest_{index}")
         notes = form.getlist(f"set_notes_{index}")
 
-        for set_index, raw_reps in enumerate(reps):
-            reps_value = _int_or_none(str(raw_reps))
-            if reps_value is None or reps_value <= 0:
-                continue
-            weight_value = _float_or_none(str(weights[set_index])) if set_index < len(weights) else 0
+        durations = form.getlist(f"set_duration_{index}")
+        timed = _is_timed(exercise)
+
+        for set_index, raw_value in enumerate(durations if timed else reps):
+            duration_value = None
+            if timed:
+                duration_value = _float_or_none(str(raw_value))
+                if duration_value is None or not 0 < duration_value <= 1440:
+                    continue
+                reps_value, weight_value = 0, 0
+            else:
+                reps_value = _int_or_none(str(raw_value))
+                if reps_value is None or reps_value <= 0:
+                    continue
+                weight_value = _float_or_none(str(weights[set_index])) if set_index < len(weights) else 0
             rest_value = _int_or_none(str(rests[set_index])) if set_index < len(rests) else None
             entry.sets.append(
                 ExerciseSet(
@@ -117,6 +153,7 @@ def _parse_workout_form(form: FormData, db: Session) -> tuple[date | None, str |
                     weight=max(weight_value or 0, 0),
                     reps=reps_value,
                     rest_seconds=rest_value,
+                    duration_minutes=duration_value,
                     notes=notes[set_index] if set_index < len(notes) else None,
                 )
             )
@@ -213,6 +250,11 @@ def _routine_day_entries(
         set_count = max(1, min(_first_int(routine_exercise.sets, 3), 8))
         reps = max(1, _first_int(routine_exercise.reps, 10))
         rest_seconds = _rest_seconds(routine_exercise.rest)
+        duration = None
+        if _is_timed(exercise):
+            in_minutes = "min" in (routine_exercise.reps or "").lower()
+            duration = _first_int(routine_exercise.reps, 10) if in_minutes else 10
+            set_count = set_count if in_minutes else 1
         entries.append(
             {
                 "exercise_id": exercise.id,
@@ -223,6 +265,7 @@ def _routine_day_entries(
                         "weight": last_weights.get(exercise.id, 0),
                         "reps": reps,
                         "rest_seconds": rest_seconds,
+                        "duration_minutes": duration,
                         "notes": "",
                     }
                     for _ in range(set_count)
@@ -247,6 +290,7 @@ def _workout_form_context(
     return {
         "request": request,
         "user": user,
+        "body_weight": _body_weight(db, user, session.date if session else date.today()),
         "session": session,
         "exercises": _exercise_options(db),
         "last_weights": _last_exercise_weights(db, user, session.id if session else None),
@@ -347,6 +391,7 @@ async def create_workout(request: Request, user: User = Depends(require_user), d
         date=session_date,
         notes=notes,
     )
+    session.calories, session.calories_manual = _calories_from_form(form)
     session.exercises.extend(entries)
     db.add(session)
     db.commit()
@@ -395,6 +440,7 @@ async def update_workout(
 
     session.date = session_date
     session.notes = notes
+    session.calories, session.calories_manual = _calories_from_form(form)
     session.saved_routine_id = selected_routine.id if selected_routine else None
     session.routine_day_name = routine_day_name
     session.exercises.clear()

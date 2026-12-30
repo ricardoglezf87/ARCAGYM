@@ -8,6 +8,7 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.models import Exercise
+from app.services.exercise_merge_service import merged_slugs
 
 
 SEED_PATH = Path(__file__).resolve().parents[1] / "seed" / "exercises_seed.json"
@@ -156,8 +157,11 @@ def seed_exercises(db: Session) -> int:
     }
 
     changed = 0
+    skipped = merged_slugs()
     for item in exercises:
         values = _exercise_values(item)
+        if values["slug"] in skipped:
+            continue
         image_item = image_items_by_slug.get(values["slug"]) or image_items_by_name.get(values["name"])
         _apply_image_values(values, image_item)
         exercise = (

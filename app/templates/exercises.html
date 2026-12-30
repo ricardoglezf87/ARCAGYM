@@ -9,28 +9,42 @@
   </div>
 </section>
 
-<form class="filter-bar" method="get" action="/exercises">
+<form class="filter-bar exercise-filter-bar" method="get" action="/exercises">
   <input name="q" value="{{ filters.q }}" placeholder="Buscar ejercicio">
-  <select name="muscle">
-    <option value="">Todos los grupos</option>
-    {% for item in muscles %}
-      <option value="{{ item }}" {% if filters.muscle == item %}selected{% endif %}>{{ item }}</option>
+  <select name="group" aria-label="Músculo" data-group-filter>
+    <option value="">Todos los músculos</option>
+    {% for group, zones in muscle_options %}
+      <option value="{{ group }}" {% if filters.group == group %}selected{% endif %}>{{ group }}</option>
     {% endfor %}
   </select>
-  <select name="exercise_type">
-    <option value="">Todos los tipos</option>
-    {% for item in types %}
-      <option value="{{ item }}" {% if filters.exercise_type == item %}selected{% endif %}>{{ item|title }}</option>
+  <select name="zone" aria-label="Zona del músculo" data-zone-filter>
+    <option value="">Todas las zonas</option>
+    {% for group, zones in muscle_options %}
+      {% for zone in zones %}
+        <option value="{{ zone }}" data-group="{{ group }}" {% if filters.zone == zone %}selected{% endif %}>{{ zone }}</option>
+      {% endfor %}
+    {% endfor %}
+  </select>
+  <select name="equipment" aria-label="Material">
+    <option value="">Todo el material</option>
+    {% for item in equipment_options %}
+      <option value="{{ item }}" {% if filters.equipment == item %}selected{% endif %}>{{ item }}</option>
     {% endfor %}
   </select>
   <select name="level">
     <option value="">Todos los niveles</option>
     {% for item in levels %}
-      <option value="{{ item }}" {% if filters.level == item %}selected{% endif %}>{{ item|title }}</option>
-    {% endfor %}
-  </select>
+      <option value="{{ item }}" {% if filters.level == item %}selected{% endif %}>{{ item|title }}</option> 
+    {% endfor %}  
+  </select>     
   <button class="button primary" type="submit">Filtrar</button>
+  <button class="button secondary" type="button" data-body-toggle aria-expanded="false" aria-controls="bodyFilter">Elegir en el cuerpo</button>
 </form>
+
+<div class="body-filter muscle-selector" id="bodyFilter" hidden>
+  <p class="muted">Toca el músculo que quieres trabajar.</p>
+  {% include "_muscle_map.html" %}
+</div>
 
 <section class="exercise-grid">
   {% for exercise in exercises %}
@@ -59,4 +73,39 @@
     {% endfor %}
   </section>
 {% endif %}
+<script>
+  (() => {
+    const group = document.querySelector("[data-group-filter]");
+    const zone = document.querySelector("[data-zone-filter]");
+    const all = Array.from(zone.querySelectorAll("option[data-group]"));
+    function update() {
+      const selected = zone.value;
+      const options = all.filter((option) => option.dataset.group === group.value);
+      zone.replaceChildren(zone.options[0], ...options);
+      zone.value = options.some((option) => option.value === selected) ? selected : "";
+      zone.disabled = options.length === 0;
+    }
+    group.addEventListener("change", update);
+    update();
+
+    const map = document.querySelector("#bodyFilter");
+    const toggle = document.querySelector("[data-body-toggle]");
+    const highlight = () => window.ArcaMuscleMap.highlight(map, group.value, zone.value);
+    window.ArcaMuscleMap.makeSelectable(map, (target) => {
+      group.value = target.group;
+      update();
+      zone.value = target.zone;
+      group.form.requestSubmit();
+    });
+    toggle.addEventListener("click", () => {
+      map.hidden = !map.hidden;
+      toggle.textContent = map.hidden ? "Elegir en el cuerpo" : "Ocultar el cuerpo";
+      toggle.setAttribute("aria-expanded", String(!map.hidden));
+      if (!map.hidden) map.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    group.addEventListener("change", highlight);
+    zone.addEventListener("change", highlight);
+    highlight();
+  })();
+</script>
 {% endblock %}

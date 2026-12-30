@@ -20,6 +20,9 @@
             <small class="history-routine">{{ session.saved_routine.title }}{% if session.routine_day_name %} &middot; {{ session.routine_day_name }}{% endif %}</small>
           {% endif %}
           <p>{{ session.notes or "Sin notas de sesion" }}</p>
+          {% if session.calories is not none %}
+            <p><strong>{{ session.calories }} kcal</strong>{% if not session.calories_manual %} <span class="muted">(estimadas)</span>{% endif %}</p>
+          {% endif %}
         </div>
         <div class="row-actions">
           <a class="button ghost" href="/workouts/{{ session.id }}/edit">Editar</a>
@@ -32,7 +35,8 @@
         {% for entry in session.exercises %}
           <div>
             <span>{{ entry.exercise.name }}</span>
-            <small>{{ entry.sets|length }} series</small>
+            {% set minutes = entry.sets|selectattr("duration_minutes")|sum(attribute="duration_minutes") %}
+            <small>{{ entry.sets|length }} series{% if minutes %} &middot; {{ "%g"|format(minutes) }} min{% endif %}</small>
           </div>
         {% endfor %}
       </div>

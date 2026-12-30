@@ -1,0 +1,263 @@
+{
+  "aperturas-maquina-contractora": [
+    "aperturas-en-maquina",
+    "pec-deck-contractor-de-pecho"
+  ],
+  "cruce-poleas-alto": [
+    "cruce-de-poleas-alto",
+    "apertura-de-pecho-de-arriba-hacia-abajo"
+  ],
+  "cruce-de-poleas-bajo": [
+    "apertura-de-pecho-de-abajo-hacia-arriba"
+  ],
+  "cruce-de-poleas-medio": [
+    "apertura-de-pecho-horizontal"
+  ],
+  "press-banca-mancuernas": [
+    "press-de-banca-plano-con-mancuernas"
+  ],
+  "press-banca-maquina": [
+    "press-de-pecho-sentado-en-maquina"
+  ],
+  "press-inclinado-en-maquina": [
+    "incline-chest-press"
+  ],
+  "press-declinado-en-maquina": [
+    "decline-chest-press"
+  ],
+  "press-en-maquina-convergente": [
+    "chest-press-convergente",
+    "press-horizontal-convergente-en-maquina"
+  ],
+  "press-plano-en-multipower": [
+    "press-en-multipower"
+  ],
+  "jalon-pecho-agarre-amplio": [
+    "jalon-pecho-agarre-ancho"
+  ],
+  "jalon-pecho-agarre-cerrado": [
+    "jalon-al-pecho-agarre-estrecho"
+  ],
+  "jalon-al-pecho-agarre-neutro": [
+    "jalon-con-agarre-paralelo"
+  ],
+  "jalon-unilateral-al-pecho": [
+    "jalon-unilateral-en-polea"
+  ],
+  "extension-lumbar-en-maquina": [
+    "back-extension-machine"
+  ],
+  "remo-maquina": [
+    "remo-en-maquina-sentado"
+  ],
+  "remo-pecho-apoyado-con-mancuernas": [
+    "remo-en-banco-inclinado-con-mancuernas"
+  ],
+  "pullover-mancuerna": [
+    "pullover-mancuerna-dorsales"
+  ],
+  "peso-muerto-rumano-unilateral": [
+    "peso-muerto-rumano-unilateral-con-mancuerna"
+  ],
+  "curl-femoral-tumbado": [
+    "lying-leg-curl"
+  ],
+  "curl-femoral-sentado": [
+    "seated-leg-curl"
+  ],
+  "curl-femoral-de-pie": [
+    "standing-leg-curl"
+  ],
+  "extension-cuadriceps-maquina": [
+    "extension-de-piernas-en-maquina",
+    "leg-extension"
+  ],
+  "extension-unilateral-de-piernas": [
+    "extension-unilateral-de-cuadriceps"
+  ],
+  "prensa-piernas": [
+    "leg-press"
+  ],
+  "prensa-de-piernas-horizontal": [
+    "prensa-horizontal"
+  ],
+  "maquina-de-aductores": [
+    "adductor-machine"
+  ],
+  "belt-squat": [
+    "belt-squat-en-maquina"
+  ],
+  "hack-squat": [
+    "sentadilla-hack"
+  ],
+  "sentadilla-bulgara": [
+    "sentadilla-bulgara-con-mancuernas",
+    "zancada-bulgara"
+  ],
+  "sentadilla-con-mancuernas": [
+    "sentadilla-con-dos-mancuernas",
+    "sentadilla-con-mancuernas-a-los-lados"
+  ],
+  "zancadas-caminando-con-mancuernas": [
+    "walking-lunge-con-mancuernas"
+  ],
+  "step-up-con-mancuernas": [
+    "step-up-unilateral-con-mancuernas"
+  ],
+  "curl-en-maquina": [
+    "curl-en-maquina-de-biceps",
+    "biceps-curl-machine"
+  ],
+  "curl-bayesian-en-polea": [
+    "curl-bayesiano-en-polea"
+  ],
+  "curl-martillo-en-polea-con-cuerda": [
+    "curl-martillo-con-cuerda"
+  ],
+  "curl-martillo": [
+    "curl-martillo-para-braquiorradial"
+  ],
+  "curl-inverso-con-mancuernas": [
+    "curl-pronado-con-mancuernas"
+  ],
+  "curl-inverso-barra": [
+    "curl-inverso-con-barra-z"
+  ],
+  "curl-spider": [
+    "curl-spider-con-mancuernas"
+  ],
+  "abduccion-cadera-maquina": [
+    "abductor-machine"
+  ],
+  "hip-thrust-maquina": [
+    "hip-thrust-machine",
+    "glute-drive"
+  ],
+  "patada-de-gluteo-en-maquina": [
+    "glute-kickback-machine"
+  ],
+  "patada-gluteo-polea": [
+    "patada-de-gluteo-unilateral-en-polea"
+  ],
+  "pajaros-en-maquina": [
+    "deltoide-posterior-en-maquina-reverse-pec-deck",
+    "rear-delt-machine"
+  ],
+  "pajaros-en-polea": [
+    "cruce-inverso-de-poleas"
+  ],
+  "elevacion-lateral-en-maquina": [
+    "lateral-raise-machine"
+  ],
+  "elevaciones-laterales-polea": [
+    "elevaciones-laterales-en-polea-baja"
+  ],
+  "face-pull": [
+    "face-pull-en-polea"
+  ],
+  "press-hombro-maquina": [
+    "press-de-hombros-en-maquina",
+    "press-en-maquina-de-hombros"
+  ],
+  "press-de-hombros-convergente": [
+    "shoulder-press-convergente"
+  ],
+  "press-hombros-mancuernas-sentado": [
+    "press-militar-sentado-con-mancuernas"
+  ],
+  "remo-al-menton-con-polea": [
+    "remo-al-cuello-con-polea"
+  ],
+  "extension-triceps-mancuerna-sobre-cabeza": [
+    "extension-de-triceps-sobre-cabeza-con-una-mancuerna"
+  ],
+  "extension-triceps-sobre-cabeza-cuerda": [
+    "extension-sobre-cabeza-con-cuerda"
+  ],
+  "extension-triceps-polea-cuerda": [
+    "triceps-con-cuerda",
+    "jalon-de-triceps-con-cuerda"
+  ],
+  "extension-triceps-polea-barra": [
+    "jalon-de-triceps-con-barra",
+    "triceps-con-barra-recta"
+  ],
+  "extension-unilateral-de-triceps-en-polea": [
+    "extension-unilateral-en-polea",
+    "jalon-unilateral-de-triceps",
+    "triceps-unilateral"
+  ],
+  "extension-en-polea-agarre-inverso": [
+    "jalon-supino-de-triceps"
+  ],
+  "extension-de-triceps-en-maquina": [
+    "triceps-extension-machine"
+  ],
+  "fondos-asistidos-en-maquina": [
+    "assisted-dip-machine"
+  ],
+  "press-tate": [
+    "tate-press-con-mancuernas"
+  ],
+  "crunch-polea-alta": [
+    "crunch-arrodillado-en-polea"
+  ],
+  "crunch-con-mancuerna": [
+    "crunch-con-mancuerna-sobre-el-pecho"
+  ],
+  "crunch-en-maquina": [
+    "abdominal-crunch-machine"
+  ],
+  "rotacion-de-torso-en-maquina": [
+    "rotacion-de-tronco-en-maquina",
+    "rotary-torso-machine"
+  ],
+  "suitcase-carry": [
+    "suitcase-carry-con-mancuerna"
+  ],
+  "elevacion-gemelos-pie": [
+    "gemelo-de-pie-en-maquina",
+    "standing-calf-raise"
+  ],
+  "elevacion-gemelos-sentado": [
+    "gemelo-sentado-en-maquina",
+    "seated-calf-raise"
+  ],
+  "elevacion-gemelos-prensa": [
+    "gemelo-en-prensa"
+  ],
+  "elevacion-de-talones-de-pie-con-mancuernas": [
+    "gemelo-con-mancuernas"
+  ],
+  "elevacion-de-talon-unilateral-con-mancuerna": [
+    "elevacion-de-gemelo-unilateral"
+  ],
+  "pronacion-con-mancuerna": [
+    "pronacion-de-antebrazo-con-mancuerna"
+  ],
+  "supinacion-con-mancuerna": [
+    "supinacion-de-antebrazo-con-mancuerna"
+  ],
+  "farmer-walk": [
+    "farmer-walk-con-mancuernas"
+  ],
+  "clean-con-mancuernas": [
+    "clean-con-mancuerna",
+    "dumbbell-clean"
+  ],
+  "clean-and-press-con-mancuernas": [
+    "dumbbell-clean-and-press"
+  ],
+  "devil-press": [
+    "devil-press-con-mancuernas"
+  ],
+  "snatch-mancuerna": [
+    "dumbbell-snatch"
+  ],
+  "turkish-get-up": [
+    "turkish-get-up-con-mancuerna"
+  ],
+  "encogimientos-trapecio-maquina": [
+    "encogimientos-en-maquina"
+  ]
+}
