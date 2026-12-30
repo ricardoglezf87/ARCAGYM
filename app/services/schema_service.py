@@ -12,6 +12,10 @@ EXERCISE_SET_SCHEMA_COLUMNS = {
     "duration_minutes": "FLOAT",
 }
 
+WORKOUT_EXERCISE_SCHEMA_COLUMNS = {
+    "effort": "VARCHAR(10)",
+}
+
 DIET_ENTRY_SCHEMA_COLUMNS = {
     "amount_source": "VARCHAR(40)",
     "parser_source": "VARCHAR(40)",
@@ -37,6 +41,14 @@ def ensure_schema_upgrades(engine: Engine) -> None:
         pending_alters.extend(
             ("exercise_sets", column_name, ddl_type)
             for column_name, ddl_type in EXERCISE_SET_SCHEMA_COLUMNS.items()
+            if column_name not in existing_columns
+        )
+
+    if "workout_exercises" in table_names:
+        existing_columns = {column["name"] for column in inspector.get_columns("workout_exercises")}
+        pending_alters.extend(
+            ("workout_exercises", column_name, ddl_type)
+            for column_name, ddl_type in WORKOUT_EXERCISE_SCHEMA_COLUMNS.items()
             if column_name not in existing_columns
         )
 

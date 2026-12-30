@@ -19,6 +19,7 @@ from app.models import (
     WorkoutExercise,
     WorkoutSession,
 )
+from app.services.progression_service import EFFORTS, build_targets, exercise_histories
 
 
 router = APIRouter()
@@ -111,6 +112,7 @@ def _parse_workout_form(form: FormData, db: Session) -> tuple[date | None, str |
 
     exercise_ids = form.getlist("exercise_id")
     exercise_notes = form.getlist("exercise_notes")
+    efforts = form.getlist("exercise_effort")
     entries: list[WorkoutExercise] = []
 
     for index, raw_exercise_id in enumerate(exercise_ids):
@@ -125,6 +127,7 @@ def _parse_workout_form(form: FormData, db: Session) -> tuple[date | None, str |
             exercise=exercise,
             order_index=index,
             notes=exercise_notes[index] if index < len(exercise_notes) else None,
+            effort=efforts[index] if index < len(efforts) and efforts[index] in EFFORTS else None,
         )
         weights = form.getlist(f"set_weight_{index}")
         reps = form.getlist(f"set_reps_{index}")
@@ -192,6 +195,26 @@ def _last_exercise_weights(db: Session, user: User, exclude_session_id: int | No
                 continue
             weights[entry.exercise_id] = entry.sets[-1].weight
     return weights
+
+
+def _progression_targets(
+    db: Session,
+    user: User,
+    session: WorkoutSession | None,
+    selected_day: SavedRoutineDay | None,
+) -> dict[int, dict]:
+    histories = exercise_histories(
+        db,
+        user,
+        exclude_session_id=session.id if session else None,
+        until=session.date if session else None,
+    )
+    # El rango de repeticiones de la rutina manda sobre el 8-12 por defecto.
+    day = selected_day
+    if not day and session and session.saved_routine:
+        day = next((d for d in session.saved_routine.days if d.name == session.routine_day_name), None)
+    rep_texts = {item.exercise_id: item.reps for item in day.exercises} if day else {}
+    return build_targets(histories, rep_texts)
 
 
 def _saved_routine_options(db: Session, user: User) -> list[SavedRoutine]:
@@ -298,6 +321,7 @@ def _workout_form_context(
         "selected_routine": selected_routine or (session.saved_routine if session else None),
         "selected_day": selected_day,
         "prefill_entries": prefill_entries or [],
+        "targets": _progression_targets(db, user, session, selected_day),
         "today": today or date.today().isoformat(),
         "mode": mode,
         "error": error,

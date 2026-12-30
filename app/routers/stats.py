@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import require_user, templates
 from app.models import User
+from app.services.progression_service import traffic_light
 from app.services.stats_service import build_stats, get_filter_options
 
 
@@ -109,5 +110,6 @@ def stats(
                 "end_date": end_date or "",
             },
             "options": options,
+            "traffic_light": traffic_light(db, user),
         },
     )

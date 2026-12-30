@@ -2563,3 +2563,86 @@ legend {
 .body-filter[hidden] {
   display: none;
 }
+
+.challenge,
+.traffic-row {
+  border-left: 6px solid #c9a227;
+}
+
+.challenge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.08);
+}
+
+.challenge > div {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 200px;
+}
+
+.challenge[hidden],
+.effort[hidden] {
+  display: none;
+}
+
+.challenge-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.challenge[data-status="green"],
+.traffic-row[data-status="green"] {
+  border-left-color: #2f8f57;
+}
+
+.challenge[data-status="red"],
+.traffic-row[data-status="red"] {
+  border-left-color: #c0432f;
+}
+
+.challenge.is-beaten {
+  border-left-color: #2f8f57;
+  background: rgba(47, 143, 87, 0.18);
+}
+
+.effort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.effort .button.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.traffic-light {
+  margin-bottom: 22px;
+}
+
+.traffic-light .list-stack {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.effort > span {
+  flex-basis: 100%;
+}
+
+.effort .button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: 6px;
+  white-space: nowrap;
+}

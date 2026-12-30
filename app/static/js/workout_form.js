@@ -286,6 +286,66 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   caloriesInput?.addEventListener("change", syncCalories);
 
+  const targets = JSON.parse(document.querySelector("#progressionTargets")?.textContent || "{}");
+  // Ejercicios recien terminados que siguen a la vista hasta decir que tal han ido.
+  const awaitingEffort = new WeakSet();
+
+  function targetFor(block) {
+    return targets[block.querySelector('select[name="exercise_id"]')?.value] || null;
+  }
+
+  function challengeBeaten(block, target) {
+    // Cada serie del objetivo necesita una serie hecha que la iguale o la supere.
+    const done = Array.from(block.querySelectorAll(".set-row"))
+      .filter(isSetDone)
+      .filter((row) => (Number(fieldInput(row, "weight").value) || 0) >= target.weight)
+      .map((row) => Number(fieldInput(row, "reps").value) || 0)
+      .sort((a, b) => b - a);
+    return [...target.reps].sort((a, b) => b - a).every((reps, index) => done[index] >= reps);
+  }
+
+  function syncChallenge(block) {
+    const box = block.querySelector("[data-challenge]");
+    const effortBox = block.querySelector("[data-effort]");
+    const target = targetFor(block);
+    box.hidden = !target;
+    const timed = selectedExercise(block)?.dataset.type;
+    effortBox.hidden = !isExerciseDone(block) || timed === "cardio" || timed === "movilidad";
+    const effort = block.querySelector('[name="exercise_effort"]').value;
+    effortBox.querySelectorAll("[data-effort-value]").forEach((button) => {
+      const active = button.dataset.effortValue === effort;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    if (!target) {
+      return;
+    }
+    const beaten = challengeBeaten(block, target);
+    box.dataset.status = target.status;
+    box.classList.toggle("is-beaten", beaten);
+    box.querySelector("[data-challenge-label]").textContent = beaten ? "¡Reto superado!" : target.label;
+    box.querySelector("[data-challenge-title]").textContent = `Objetivo: ${target.title}`;
+    box.querySelector("[data-challenge-message]").textContent = target.message;
+    box.querySelector("[data-challenge-last]").textContent = `Última vez: ${target.last}`;
+  }
+
+  function applyTarget(block) {
+    const target = targetFor(block);
+    if (!target) {
+      return;
+    }
+    while (block.querySelectorAll(".set-row").length < target.reps.length) {
+      addSet(block);
+    }
+    block.querySelectorAll(".set-row").forEach((row, index) => {
+      if (isSetDone(row)) {
+        return;
+      }
+      fieldInput(row, "weight").value = target.weight;
+      fieldInput(row, "reps").value = target.reps[Math.min(index, target.reps.length - 1)];
+    });
+  }
+
   function syncCompletedExercises() {
     const blocks = Array.from(blocksContainer.querySelectorAll(".workout-exercise"));
     const completedBlocks = blocks.filter(isExerciseDone);
@@ -299,7 +359,8 @@ document.addEventListener("DOMContentLoaded", () => {
     blocks.forEach((block) => {
       const completed = isExerciseDone(block);
       block.classList.toggle("is-completed", completed);
-      block.hidden = completed && !showCompletedExercises;
+      block.hidden = completed && !showCompletedExercises && !awaitingEffort.has(block);
+      syncChallenge(block);
     });
 
     if (completedTools) {
@@ -416,6 +477,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (notesInput) {
         notesInput.value = entry.notes || "";
       }
+      clone.querySelector('input[name="exercise_effort"]').value = entry.effort || "";
       const sets = Array.isArray(entry.sets) ? entry.sets : [];
       if (sets.length > 0) {
         sets.forEach((set) => addSet(clone, set, { reindex: false }));
@@ -464,6 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exercises: Array.from(blocksContainer.querySelectorAll(".workout-exercise")).map((block) => ({
         exercise_id: formFieldValueFrom(block, 'select[name="exercise_id"]'),
         notes: formFieldValueFrom(block, 'input[name="exercise_notes"]'),
+        effort: formFieldValueFrom(block, 'input[name="exercise_effort"]'),
         sets: Array.from(block.querySelectorAll(".set-row")).map((row) => ({
           weight: fieldInput(row, "weight")?.value || "",
           reps: fieldInput(row, "reps")?.value || "",
@@ -628,6 +691,23 @@ document.addEventListener("DOMContentLoaded", () => {
       changed = true;
     }
 
+    if (target.closest("[data-challenge-apply]")) {
+      applyTarget(block);
+      syncCompletedExercises();
+      changed = true;
+    }
+
+    const effortButton = target.closest("[data-effort-value], [data-effort-skip]");
+    if (effortButton) {
+      const input = block.querySelector('[name="exercise_effort"]');
+      if (effortButton.dataset.effortValue) {
+        input.value = effortButton.dataset.effortValue;
+      }
+      awaitingEffort.delete(block);
+      syncCompletedExercises();
+      changed = true;
+    }
+
     const doneButton = target.closest("[data-set-done]");
     if (doneButton) {
       doneButton.setAttribute(
@@ -637,6 +717,12 @@ document.addEventListener("DOMContentLoaded", () => {
       syncSetDoneState(doneButton.closest(".set-row"));
       if (isExerciseDone(block)) {
         showCompletedExercises = false;
+        const type = selectedExercise(block)?.dataset.type;
+        if (type !== "cardio" && type !== "movilidad") {
+          awaitingEffort.add(block);
+        }
+      } else {
+        awaitingEffort.delete(block);
       }
       syncCompletedExercises();
       changed = true;
@@ -659,6 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     copyFieldValueToRows(block, target);
     syncCalories();
+    syncChallenge(block);
   }
 
   blocksContainer.addEventListener("input", handleSetFieldUpdate);
@@ -673,6 +760,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!block || !target.matches('select[name="exercise_id"]')) {
       return;
     }
+    block.querySelector('[name="exercise_effort"]').value = "";
     applyLastWeightToOpenSets(block);
     syncExerciseMode(block);
     block.querySelectorAll(".set-row").forEach((row) => {
