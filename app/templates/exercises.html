@@ -38,7 +38,13 @@
     {% endfor %}  
   </select>     
   <button class="button primary" type="submit">Filtrar</button>
+  <button class="button secondary" type="button" data-body-toggle aria-expanded="false" aria-controls="bodyFilter">Elegir en el cuerpo</button>
 </form>
+
+<div class="body-filter muscle-selector" id="bodyFilter" hidden>
+  <p class="muted">Toca el músculo que quieres trabajar.</p>
+  {% include "_muscle_map.html" %}
+</div>
 
 <section class="exercise-grid">
   {% for exercise in exercises %}
@@ -81,6 +87,25 @@
     }
     group.addEventListener("change", update);
     update();
+
+    const map = document.querySelector("#bodyFilter");
+    const toggle = document.querySelector("[data-body-toggle]");
+    const highlight = () => window.ArcaMuscleMap.highlight(map, group.value, zone.value);
+    window.ArcaMuscleMap.makeSelectable(map, (target) => {
+      group.value = target.group;
+      update();
+      zone.value = target.zone;
+      group.form.requestSubmit();
+    });
+    toggle.addEventListener("click", () => {
+      map.hidden = !map.hidden;
+      toggle.textContent = map.hidden ? "Elegir en el cuerpo" : "Ocultar el cuerpo";
+      toggle.setAttribute("aria-expanded", String(!map.hidden));
+      if (!map.hidden) map.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    group.addEventListener("change", highlight);
+    zone.addEventListener("change", highlight);
+    highlight();
   })();
 </script>
 {% endblock %}

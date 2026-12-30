@@ -161,10 +161,44 @@
     });
   }
 
+  // Hace pulsables los musculos de un mapa: llama a onPick con {group, zone}.
+  function makeSelectable(root, onPick) {
+    root.querySelectorAll(".muscle-region").forEach((path) => {
+      const target = targetOf(path);
+      if (!target) return;
+      const name = target.zone || target.group;
+      path.setAttribute("tabindex", "0");
+      path.setAttribute("role", "button");
+      path.setAttribute("aria-label", name);
+      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = name;
+      path.appendChild(title);
+      path.addEventListener("click", () => onPick(target));
+      path.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onPick(target);
+        }
+      });
+    });
+    root.querySelectorAll("svg").forEach((svg) => svg.removeAttribute("aria-hidden"));
+  }
+
+  // Marca en el mapa el musculo o la zona que se esta filtrando.
+  function highlight(root, group, zone) {
+    root.querySelectorAll(".muscle-region").forEach((path) => {
+      const target = targetOf(path);
+      const selected = Boolean(target && group) && target.group === group && (!zone || target.zone === zone);
+      path.classList.toggle("is-primary", selected);
+    });
+  }
+
   window.ArcaMuscleMap = {
     normalize: normalizeMuscleName,
     regions: regionsForMuscle,
     targetOf,
+    makeSelectable,
+    highlight,
     labels,
     paint,
   };

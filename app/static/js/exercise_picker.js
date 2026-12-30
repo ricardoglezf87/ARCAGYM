@@ -40,16 +40,6 @@
     select.disabled = zones.length === 0;
   }
 
-  function highlightMap() {
-    const muscle = dialog.querySelector("[data-picker-muscle]").value;
-    const zone = dialog.querySelector("[data-picker-zone]").value;
-    dialog.querySelectorAll("[data-picker-map] .muscle-region").forEach((path) => {
-      const target = window.ArcaMuscleMap.targetOf(path);
-      const selected = Boolean(target && muscle) && target.group === muscle && (!zone || target.zone === zone);
-      path.classList.toggle("is-primary", selected);
-    });
-  }
-
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -86,7 +76,7 @@
           <button type="button" class="button ghost compact" data-picker-reset>Limpiar filtros</button>
         </div>
       </div>
-      <div class="exercise-picker-body" data-picker-map hidden>
+      <div class="exercise-picker-body muscle-selector" data-picker-map hidden>
         <p class="muted">Toca el músculo que quieres trabajar.</p>
       </div>
       <div class="exercise-picker-results" data-picker-results></div>`;
@@ -98,31 +88,12 @@
     if (bodyTemplate) {
       const map = dialog.querySelector("[data-picker-map]");
       map.appendChild(bodyTemplate.content.cloneNode(true));
-      map.querySelectorAll(".muscle-region").forEach((path) => {
-        const target = window.ArcaMuscleMap.targetOf(path);
-        if (!target) return;
-        const name = target.zone || target.group;
-        path.setAttribute("tabindex", "0");
-        path.setAttribute("role", "button");
-        path.setAttribute("aria-label", name);
-        const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-        title.textContent = name;
-        path.appendChild(title);
-        const pick = () => {
-          dialog.querySelector("[data-picker-muscle]").value = target.group;
-          fillZones(target.zone);
-          showMap(false);
-          render();
-        };
-        path.addEventListener("click", pick);
-        path.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            pick();
-          }
-        });
+      window.ArcaMuscleMap.makeSelectable(map, (target) => {
+        dialog.querySelector("[data-picker-muscle]").value = target.group;
+        fillZones(target.zone);
+        showMap(false);
+        render();
       });
-      map.querySelectorAll("svg").forEach((svg) => svg.removeAttribute("aria-hidden"));
     }
     bodyButton.addEventListener("click", () => showMap(dialog.querySelector("[data-picker-map]").hidden));
 
@@ -204,7 +175,7 @@
 
     results.replaceChildren(...(buttons.length ? buttons : [element("p", "empty", "Sin resultados")]));
     results.scrollTop = 0;
-    highlightMap();
+    window.ArcaMuscleMap.highlight(dialog.querySelector("[data-picker-map]"), muscle, zone);
     dialog.querySelector("[data-picker-count]").textContent =
       matches.length === 1 ? "1 ejercicio" : `${matches.length} ejercicios`;
   }

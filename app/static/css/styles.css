@@ -2527,18 +2527,18 @@ legend {
   display: none;
 }
 
-.exercise-picker-body .muscle-map.muscle-overlay {
+.muscle-selector .muscle-map.muscle-overlay {
   pointer-events: none;
 }
 
-.exercise-picker-body .muscle-region {
+.muscle-selector .muscle-region {
   cursor: pointer;
   pointer-events: all;
   outline: none;
 }
 
-.exercise-picker-body .muscle-region:hover,
-.exercise-picker-body .muscle-region:focus-visible {
+.muscle-selector .muscle-region:hover,
+.muscle-selector .muscle-region:focus-visible {
   fill: rgba(47, 111, 78, 0.55);
   stroke: var(--primary);
   opacity: 1;
@@ -2550,4 +2550,16 @@ legend {
 
 .filter-bar.exercise-filter-bar {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.body-filter {
+  display: grid;
+  gap: 8px;
+  max-width: 620px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.body-filter[hidden] {
+  display: none;
 }
