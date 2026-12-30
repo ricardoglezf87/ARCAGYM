@@ -1,19 +1,17 @@
 (() => {
   const SELECTOR = "select[data-exercise-picker]";
 
-  const EQUIPMENT_GROUPS = [
-    ["Máquina", /maquina|multipower/],
-    ["Mancuernas", /mancuerna/],
-    ["Barra y peso libre", /barra(?! de dominadas)|disco|kettlebell|carga libre/],
-    ["Polea", /polea/],
-    ["Peso corporal", /peso corporal|paralelas|barra de dominadas/],
-    ["Banda elástica", /banda/],
+  // Las opciones de material salen en este orden; la clasificacion la hace el servidor.
+  const EQUIPMENT_ORDER = [
+    "Máquina", "Mancuernas", "Barra y peso libre", "Polea", "Peso corporal", "Banda elástica", "Otros",
   ];
-  const OTHER_EQUIPMENT = "Otros";
+  const MUSCLE_ORDER = [
+    "Pecho", "Espalda", "Trapecio", "Hombros", "Bíceps", "Tríceps", "Antebrazo", "Abdomen",
+    "Glúteos", "Piernas", "Gemelos", "Cuerpo completo", "Cardio", "Movilidad",
+  ];
 
   let dialog = null;
   let current = null;
-  let zone = "";
 
   function normalize(value) {
     return (value || "")
@@ -22,10 +20,34 @@
       .toLowerCase();
   }
 
-  function equipmentGroups(option) {
-    const equipment = normalize(option.dataset.equipment);
-    const groups = EQUIPMENT_GROUPS.filter(([, pattern]) => pattern.test(equipment)).map(([name]) => name);
-    return groups.length ? groups : [OTHER_EQUIPMENT];
+  function list(value) {
+    return (value || "").split("|").filter(Boolean);
+  }
+
+  // Pares [musculo, zona] de un ejercicio.
+  function zonesOf(option) {
+    return list(option.dataset.zones).map((pair) => pair.split("/"));
+  }
+
+  function fillZones(value = "") {
+    const muscle = dialog.querySelector("[data-picker-muscle]").value;
+    const select = dialog.querySelector("[data-picker-zone]");
+    const zones = [...new Set(current.options.flatMap(zonesOf)
+      .filter(([group, zone]) => group === muscle && zone)
+      .map(([, zone]) => zone))].sort((a, b) => a.localeCompare(b, "es"));
+    select.replaceChildren(new Option("Todas las zonas", ""), ...zones.map((zone) => new Option(zone, zone)));
+    select.value = zones.includes(value) ? value : "";
+    select.disabled = zones.length === 0;
+  }
+
+  function highlightMap() {
+    const muscle = dialog.querySelector("[data-picker-muscle]").value;
+    const zone = dialog.querySelector("[data-picker-zone]").value;
+    dialog.querySelectorAll("[data-picker-map] .muscle-region").forEach((path) => {
+      const target = window.ArcaMuscleMap.targetOf(path);
+      const selected = Boolean(target && muscle) && target.group === muscle && (!zone || target.zone === zone);
+      path.classList.toggle("is-primary", selected);
+    });
   }
 
   function element(tag, className, text) {
@@ -53,11 +75,11 @@
         <input type="search" data-picker-search placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off">
         <div class="exercise-picker-filters">
           <select data-picker-muscle aria-label="Músculo"></select>
-          <select data-picker-equipment aria-label="Tipo de ejercicio"></select>
+          <select data-picker-zone aria-label="Zona del músculo"></select>
+          <select data-picker-equipment aria-label="Material"></select>
         </div>
         <div class="exercise-picker-zone">
           <button type="button" class="button secondary compact" data-picker-body aria-pressed="false">Elegir en el cuerpo</button>
-          <button type="button" class="button ghost compact" data-picker-zone hidden></button>
         </div>
         <div class="exercise-picker-status">
           <small data-picker-count aria-live="polite"></small>
@@ -77,8 +99,9 @@
       const map = dialog.querySelector("[data-picker-map]");
       map.appendChild(bodyTemplate.content.cloneNode(true));
       map.querySelectorAll(".muscle-region").forEach((path) => {
-        const name = window.ArcaMuscleMap.zoneOf(path);
-        if (!name) return;
+        const target = window.ArcaMuscleMap.targetOf(path);
+        if (!target) return;
+        const name = target.zone || target.group;
         path.setAttribute("tabindex", "0");
         path.setAttribute("role", "button");
         path.setAttribute("aria-label", name);
@@ -86,8 +109,8 @@
         title.textContent = name;
         path.appendChild(title);
         const pick = () => {
-          dialog.querySelector("[data-picker-muscle]").value = "";
-          setZone(name);
+          dialog.querySelector("[data-picker-muscle]").value = target.group;
+          fillZones(target.zone);
           showMap(false);
           render();
         };
@@ -102,18 +125,13 @@
       map.querySelectorAll("svg").forEach((svg) => svg.removeAttribute("aria-hidden"));
     }
     bodyButton.addEventListener("click", () => showMap(dialog.querySelector("[data-picker-map]").hidden));
-    dialog.querySelector("[data-picker-zone]").addEventListener("click", () => {
-      setZone("");
-      render();
-    });
-    dialog.querySelector("[data-picker-muscle]").addEventListener("change", () => setZone(""));
 
     dialog.querySelector("[data-picker-close]").addEventListener("click", () => dialog.close());
     dialog.querySelector("[data-picker-reset]").addEventListener("click", () => {
       dialog.querySelectorAll("[data-picker-search], .exercise-picker-filters select").forEach((field) => {
         field.value = "";
       });
-      setZone("");
+      fillZones();
       showMap(false);
       render();
     });
@@ -125,7 +143,11 @@
       if (event.key === "Enter") event.preventDefault();
     });
     dialog.querySelectorAll(".exercise-picker-filters select").forEach((select) => {
-      select.addEventListener("change", render);
+      select.addEventListener("change", () => {
+        if (select.matches("[data-picker-muscle]")) fillZones();
+        showMap(false);
+        render();
+      });
     });
     // Un clic en el fondo oscuro tambien cierra la ventana.
     dialog.addEventListener("click", (event) => {
@@ -141,27 +163,19 @@
     button.setAttribute("aria-pressed", String(visible));
   }
 
-  function setZone(name) {
-    zone = name;
-    const chip = dialog.querySelector("[data-picker-zone]");
-    chip.hidden = !name;
-    chip.textContent = `Zona: ${name} ✕`;
-    dialog.querySelectorAll("[data-picker-map] .muscle-region").forEach((path) => {
-      path.classList.toggle("is-primary", Boolean(name) && window.ArcaMuscleMap.zoneOf(path) === name);
-    });
-  }
-
   function render() {
     const tokens = normalize(dialog.querySelector("[data-picker-search]").value).split(/\s+/).filter(Boolean);
     const muscle = dialog.querySelector("[data-picker-muscle]").value;
+    const zone = dialog.querySelector("[data-picker-zone]").value;
     const equipment = dialog.querySelector("[data-picker-equipment]").value;
     const results = dialog.querySelector("[data-picker-results]");
 
     const matches = current.options.filter((option) => {
-      const text = normalize(`${option.textContent} ${option.dataset.meta} ${option.dataset.category}`);
-      return (!muscle || option.dataset.category === muscle)
-        && (!zone || window.ArcaMuscleMap.worksZone(option.dataset.primaryMuscle, zone))
-        && (!equipment || equipmentGroups(option).includes(equipment))
+      const text = normalize(`${option.textContent} ${option.dataset.meta}`);
+      const worksMuscle = !muscle
+        || zonesOf(option).some(([group, sub]) => group === muscle && (!zone || sub === zone));
+      return worksMuscle
+        && (!equipment || list(option.dataset.equipment).includes(equipment))
         && tokens.every((token) => text.includes(token));
     });
     matches.sort((a, b) => a.textContent.localeCompare(b.textContent, "es"));
@@ -190,6 +204,7 @@
 
     results.replaceChildren(...(buttons.length ? buttons : [element("p", "empty", "Sin resultados")]));
     results.scrollTop = 0;
+    highlightMap();
     dialog.querySelector("[data-picker-count]").textContent =
       matches.length === 1 ? "1 ejercicio" : `${matches.length} ejercicios`;
   }
@@ -198,10 +213,11 @@
     if (!dialog) build();
     const options = Array.from(select.options).filter((option) => option.value && !option.disabled);
     current = { options, onPick, value };
-    const muscles = [...new Set(options.map((option) => option.dataset.category))].sort((a, b) => a.localeCompare(b, "es"));
-    const groups = [...EQUIPMENT_GROUPS.map(([name]) => name), OTHER_EQUIPMENT];
-    fillFilter(dialog.querySelector("[data-picker-muscle]"), "Todos los músculos", muscles);
-    fillFilter(dialog.querySelector("[data-picker-equipment]"), "Todos los tipos", groups);
+    const muscle = dialog.querySelector("[data-picker-muscle]");
+    const previousZone = dialog.querySelector("[data-picker-zone]").value;
+    fillFilter(muscle, "Todos los músculos", MUSCLE_ORDER);
+    fillZones(previousZone);
+    fillFilter(dialog.querySelector("[data-picker-equipment]"), "Todo el material", EQUIPMENT_ORDER);
     dialog.querySelector("[data-picker-search]").value = "";
     showMap(false);
     render();

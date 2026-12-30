@@ -449,7 +449,7 @@ textarea:focus {
 
 .exercise-picker-filters {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
 }
 
@@ -2544,6 +2544,10 @@ legend {
   opacity: 1;
 }
 
-.exercise-picker-zone [hidden] {
-  display: none;
+.exercise-picker-filters select:last-child {
+  grid-column: 1 / -1;
+}
+
+.filter-bar.exercise-filter-bar {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }

@@ -101,40 +101,49 @@
     return regions;
   }
 
-  // Zonas que se pueden pulsar, segun la primera clase de cada trazado.
-  const ZONES = [
-    ["Pecho", ["chest-upper", "chest-mid", "chest-lower"]],
-    ["Hombros", ["deltoid-front", "deltoid-side", "deltoid-rear"]],
-    ["Bíceps", ["biceps-long", "biceps-short", "brachialis"]],
-    ["Tríceps", ["triceps"]],
-    ["Antebrazo", ["forearms", "front-arms"]],
-    ["Abdomen", ["abs"]],
-    ["Oblicuos", ["obliques"]],
-    ["Trapecio", ["traps"]],
-    ["Espalda alta", ["upper-back"]],
-    ["Dorsales", ["lats"]],
-    ["Lumbar", ["lower-back"]],
-    ["Glúteos", ["glutes", "outer-hips"]],
-    ["Flexores de cadera", ["hip-flexors"]],
-    ["Aductores", ["adductors"]],
-    ["Cuádriceps", ["quads"]],
-    ["Isquiosurales", ["hamstrings"]],
-    ["Gemelos", ["calves"]],
-    ["Tibial", ["tibialis"]],
+  // Filtro que aplica cada trazado al pulsarlo: [musculo, zona], con los
+  // mismos nombres que app/services/exercise_filters.py.
+  const TARGETS = {
+    "chest-upper": ["Pecho", "Pecho superior"],
+    "chest-mid": ["Pecho", "Pecho medio"],
+    "chest-lower": ["Pecho", "Pecho inferior"],
+    "lats": ["Espalda", "Dorsal ancho"],
+    "upper-back": ["Espalda", "Espalda media"],
+    "lower-back": ["Espalda", "Lumbar"],
+    "traps": ["Trapecio", ""],
+    "deltoid-front": ["Hombros", "Deltoides anterior"],
+    "deltoid-side": ["Hombros", "Deltoides lateral"],
+    "deltoid-rear": ["Hombros", "Deltoides posterior"],
+    "biceps-long": ["Bíceps", "Bíceps, cabeza larga"],
+    "biceps-short": ["Bíceps", "Bíceps, cabeza corta"],
+    "brachialis": ["Bíceps", "Braquial y braquiorradial"],
+    "triceps-long": ["Tríceps", "Tríceps, cabeza larga"],
+    "triceps-lateral": ["Tríceps", "Tríceps, cabeza lateral"],
+    "triceps-medial": ["Tríceps", "Tríceps, cabeza medial"],
+    "forearms": ["Antebrazo", ""],
+    "abs-upper": ["Abdomen", "Abdominal superior"],
+    "abs-mid": ["Abdomen", ""],
+    "abs-lower": ["Abdomen", "Abdominal inferior"],
+    "obliques": ["Abdomen", "Oblicuos"],
+    "glutes": ["Glúteos", "Glúteo mayor"],
+    "outer-hips": ["Glúteos", "Glúteo medio"],
+    "quads": ["Piernas", "Cuádriceps"],
+    "hamstrings": ["Piernas", "Isquiosurales"],
+    "adductors": ["Piernas", "Aductores"],
+    "calves": ["Gemelos", "Gastrocnemio"],
+    "tibialis": ["Gemelos", "Tibial anterior"],
+  };
+  // La primera clase del trazado que sea mas concreta manda.
+  const PRIORITY = [
+    "abs-upper", "abs-mid", "abs-lower", "triceps-long", "triceps-lateral", "triceps-medial",
   ];
 
-  function zoneOf(path) {
-    const first = path.dataset.muscle.split(/\s+/)[0];
-    const zone = ZONES.find(([, keys]) => keys.includes(first));
-    return zone ? zone[0] : null;
-  }
-
-  // Un ejercicio de "cuerpo completo" no cuenta para una zona concreta.
-  function worksZone(primaryMuscle, zoneName) {
-    const zone = ZONES.find(([name]) => name === zoneName);
-    if (!zone || /cuerpo completo/i.test(primaryMuscle)) return false;
-    const found = regionsForMuscle(primaryMuscle);
-    return zone[1].some((key) => found.has(key));
+  function targetOf(path) {
+    const keys = path.dataset.muscle.split(/\s+/);
+    const key = keys.find((item) => PRIORITY.includes(item)) || keys.find((item) => TARGETS[item]);
+    if (!key) return null;
+    const [group, zone] = TARGETS[key];
+    return { group, zone };
   }
 
   function labels(value) {
@@ -155,8 +164,7 @@
   window.ArcaMuscleMap = {
     normalize: normalizeMuscleName,
     regions: regionsForMuscle,
-    zoneOf,
-    worksZone,
+    targetOf,
     labels,
     paint,
   };

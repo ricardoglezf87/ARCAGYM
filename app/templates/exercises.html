@@ -9,20 +9,28 @@
   </div>
 </section>
 
-<form class="filter-bar" method="get" action="/exercises">
+<form class="filter-bar exercise-filter-bar" method="get" action="/exercises">
   <input name="q" value="{{ filters.q }}" placeholder="Buscar ejercicio">
-  <select name="category_label">
-    <option value="">Todos los tipos</option>
-    {% for item in types %}
-      <option value="{{ item }}" {% if filters.category_label == item %}selected{% endif %}>{{ item|title }}</option>
+  <select name="group" aria-label="Músculo" data-group-filter>
+    <option value="">Todos los músculos</option>
+    {% for group, zones in muscle_options %}
+      <option value="{{ group }}" {% if filters.group == group %}selected{% endif %}>{{ group }}</option>
     {% endfor %}
   </select>
-  <select name="muscle">
-    <option value="">Todos los grupos</option>
-    {% for item in muscles %}
-      <option value="{{ item }}" {% if filters.muscle == item %}selected{% endif %}>{{ item }}</option>
+  <select name="zone" aria-label="Zona del músculo" data-zone-filter>
+    <option value="">Todas las zonas</option>
+    {% for group, zones in muscle_options %}
+      {% for zone in zones %}
+        <option value="{{ zone }}" data-group="{{ group }}" {% if filters.zone == zone %}selected{% endif %}>{{ zone }}</option>
+      {% endfor %}
     {% endfor %}
-  </select>   
+  </select>
+  <select name="equipment" aria-label="Material">
+    <option value="">Todo el material</option>
+    {% for item in equipment_options %}
+      <option value="{{ item }}" {% if filters.equipment == item %}selected{% endif %}>{{ item }}</option>
+    {% endfor %}
+  </select>
   <select name="level">
     <option value="">Todos los niveles</option>
     {% for item in levels %}
@@ -59,4 +67,20 @@
     {% endfor %}
   </section>
 {% endif %}
+<script>
+  (() => {
+    const group = document.querySelector("[data-group-filter]");
+    const zone = document.querySelector("[data-zone-filter]");
+    const all = Array.from(zone.querySelectorAll("option[data-group]"));
+    function update() {
+      const selected = zone.value;
+      const options = all.filter((option) => option.dataset.group === group.value);
+      zone.replaceChildren(zone.options[0], ...options);
+      zone.value = options.some((option) => option.value === selected) ? selected : "";
+      zone.disabled = options.length === 0;
+    }
+    group.addEventListener("change", update);
+    update();
+  })();
+</script>
 {% endblock %}

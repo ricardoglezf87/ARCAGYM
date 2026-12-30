@@ -308,7 +308,7 @@
       "slug": "fondos-paralelas-pecho",
       "name": "Fondos en paralelas para pecho",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -4247,7 +4247,7 @@
       "slug": "aperturas-inclinadas-con-mancuernas",
       "name": "Aperturas inclinadas con mancuernas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -4283,7 +4283,7 @@
       "slug": "aperturas-declinadas-con-mancuernas",
       "name": "Aperturas declinadas con mancuernas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -4685,7 +4685,7 @@
       "slug": "cruce-de-poleas-bajo",
       "name": "Cruce de poleas bajo",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -16238,7 +16238,7 @@
       "slug": "flexiones-inclinadas",
       "name": "Flexiones inclinadas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -16275,7 +16275,7 @@
       "slug": "flexiones-declinadas",
       "name": "Flexiones declinadas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -16386,7 +16386,7 @@
       "slug": "landmine-press-para-pecho",
       "name": "Landmine press para pecho",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -21135,7 +21135,7 @@
       "slug": "press-banca-maquina",
       "name": "Press de banca en máquina",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho",
+      "primary_muscle": "Pecho medio (porción esternocostal)",
       "secondary_muscles": [
         "Triceps",
         "Hombros anteriores"
