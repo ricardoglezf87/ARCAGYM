@@ -6,9 +6,11 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 from app.options import DEFAULT_LOCAL_USER_EMAIL
+from app.services.exercise_filters import equipment_groups, muscle_zones
 
 
 templates = Jinja2Templates(directory="app/templates")
+templates.env.globals.update(muscle_zones=muscle_zones, equipment_groups=equipment_groups)
 
 
 def get_or_create_local_user(db: Session) -> User:

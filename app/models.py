@@ -80,6 +80,8 @@ class WorkoutSession(Base):
     routine_day_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     date: Mapped[date] = mapped_column(Date, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    calories: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    calories_manual: Mapped[bool | None] = mapped_column(Boolean, default=False, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
 
     user: Mapped[User] = relationship(back_populates="sessions")
@@ -178,6 +180,7 @@ class ExerciseSet(Base):
     weight: Mapped[float] = mapped_column(Float, default=0, nullable=False)
     reps: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     rest_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    duration_minutes: Mapped[float | None] = mapped_column(Float, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     workout_exercise: Mapped[WorkoutExercise] = relationship(back_populates="sets")

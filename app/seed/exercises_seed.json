@@ -308,7 +308,7 @@
       "slug": "fondos-paralelas-pecho",
       "name": "Fondos en paralelas para pecho",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -4247,7 +4247,7 @@
       "slug": "aperturas-inclinadas-con-mancuernas",
       "name": "Aperturas inclinadas con mancuernas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -4283,7 +4283,7 @@
       "slug": "aperturas-declinadas-con-mancuernas",
       "name": "Aperturas declinadas con mancuernas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -4685,7 +4685,7 @@
       "slug": "cruce-de-poleas-bajo",
       "name": "Cruce de poleas bajo",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal; énfasis medial)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Deltoides anterior"
       ],
@@ -16238,7 +16238,7 @@
       "slug": "flexiones-inclinadas",
       "name": "Flexiones inclinadas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho inferior (porción esternocostal inferior)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -16275,7 +16275,7 @@
       "slug": "flexiones-declinadas",
       "name": "Flexiones declinadas",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -16386,7 +16386,7 @@
       "slug": "landmine-press-para-pecho",
       "name": "Landmine press para pecho",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho medio (porción esternocostal)",
+      "primary_muscle": "Pecho superior (porción clavicular)",
       "secondary_muscles": [
         "Tríceps braquial",
         "Deltoides anterior"
@@ -21135,7 +21135,7 @@
       "slug": "press-banca-maquina",
       "name": "Press de banca en máquina",
       "category_label": "Pecho",
-      "primary_muscle": "Pecho",
+      "primary_muscle": "Pecho medio (porción esternocostal)",
       "secondary_muscles": [
         "Triceps",
         "Hombros anteriores"
@@ -21346,6 +21346,44 @@
       "image_alt": "Persona realizando extensión de tríceps con mancuerna sobre la cabeza",
       "level": "principiante",
       "safety": "Evita este ejercicio si provoca dolor en hombros o codos.",
+      "image_url": null,
+      "source": "Base local propia"
+    },
+    {
+      "slug": "boxeo-ritmico-videojuego",
+      "name": "Boxeo al ritmo de la música (videojuego)",
+      "category_label": "Cardio",
+      "primary_muscle": "Sistema cardiovascular",
+      "secondary_muscles": [
+        "Deltoides anterior",
+        "Tríceps braquial",
+        "Oblicuos",
+        "Core"
+      ],
+      "exercise_type": "Cardio",
+      "equipment": [
+        "Peso corporal",
+        "Videojuego"
+      ],
+      "movement_pattern": "Acondicionamiento",
+      "instructions": [
+        "Despeja el espacio a tu alrededor.",
+        "Colócate en guardia, con un pie adelantado y las rodillas flexionadas.",
+        "Golpea al aire siguiendo el ritmo del juego, girando cadera y tronco.",
+        "Vuelve a la guardia después de cada golpe."
+      ],
+      "common_errors": [
+        "Bloquear el codo al final del golpe.",
+        "Golpear solo con el brazo, sin girar la cadera.",
+        "Bajar la guardia y quedarse rígido."
+      ],
+      "technique_tips": [
+        "Suelta el aire con cada golpe.",
+        "Mantén el abdomen activo."
+      ],
+      "image_alt": "Persona boxeando al aire al ritmo de la música",
+      "level": "principiante",
+      "safety": "Calienta hombros y muñecas y para si notas dolor articular o mareo.",
       "image_url": null,
       "source": "Base local propia"
     }

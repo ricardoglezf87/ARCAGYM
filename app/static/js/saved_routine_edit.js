@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const row = template.content.firstElementChild.cloneNode(true);
       nameFields(row, day.dataset.dayId);
       day.querySelector("[data-exercise-list]").appendChild(row);
-      window.ArcaSearchableSelect?.init(row);
+      window.ArcaExercisePicker?.init(row);
       window.ArcaExerciseMedia?.init(row);
     }
 
@@ -34,6 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  window.ArcaSearchableSelect?.init(document);
+  window.ArcaExercisePicker?.init(document);
   window.ArcaExerciseMedia?.init(document);
 });

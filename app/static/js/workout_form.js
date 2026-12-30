@@ -145,105 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return rows.length > 0 && rows.every(isSetDone);
   }
 
-  function normalizeMuscleName(value) {
-    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  }
-
-  function regionsForMuscle(muscle) {
-    const name = normalizeMuscleName(muscle);
-    const regions = new Set();
-    const add = (region) => regions.add(region);
-
-    if (/pecho|pectoral/.test(name)) {
-      if (/superior|clavicular/.test(name)) add("chest-upper");
-      else if (/inferior/.test(name)) add("chest-lower");
-      else if (/medio|esternocostal/.test(name)) add("chest-mid");
-      else ["chest-upper", "chest-mid", "chest-lower"].forEach(add);
-    }
-    if (/hombro|deltoide|manguito rotador/.test(name)) {
-      if (/anterior/.test(name)) add("deltoid-front");
-      if (/lateral|participacion lateral/.test(name)) add("deltoid-side");
-      if (/posterior/.test(name)) add("deltoid-rear");
-      if (/manguito rotador/.test(name) || !/anterior|lateral|posterior/.test(name)) {
-        ["deltoid-front", "deltoid-side", "deltoid-rear"].forEach(add);
-      }
-    }
-    if (/biceps/.test(name)) {
-      if (/cabeza larga|cabezas larga/.test(name)) add("biceps-long");
-      if (/cabeza corta|cabezas larga y corta/.test(name)) add("biceps-short");
-      if (!/cabeza larga|cabeza corta/.test(name)) {
-        ["biceps-long", "biceps-short"].forEach(add);
-      }
-    }
-    if (/braquial/.test(name)) add("brachialis");
-    if (/braquiorradial/.test(name)) add("front-arms");
-    if (/brazos/.test(name)) {
-      ["biceps-long", "biceps-short", "triceps"].forEach(add);
-    }
-    if (/triceps|brazos/.test(name)) {
-      add("triceps");
-      if (/cabeza larga|porcion larga/.test(name)) add("triceps-long");
-      if (/cabeza lateral|vasto lateral|porcion lateral/.test(name)) add("triceps-lateral");
-      if (/cabeza medial|vasto medial|porcion medial/.test(name)) add("triceps-medial");
-    }
-    if (/antebrazo|muneca|agarre|pronadores|supinadores|flexores de dedos/.test(name)) add("forearms");
-    if (/recto abdominal|transverso abdominal|core|estabilizadores/.test(name)) {
-      add("abs");
-      if (/superior/.test(name)) add("abs-upper");
-      else if (/inferior/.test(name)) add("abs-lower");
-      else if (/medio/.test(name)) add("abs-mid");
-    }
-    if (/oblicuo|cuadrado lumbar/.test(name)) add("obliques");
-    if (/trapecio/.test(name)) {
-      add("traps");
-      if (/superior/.test(name)) add("traps-upper");
-      if (/medio/.test(name)) add("traps-mid");
-      if (/inferior/.test(name)) add("traps-lower");
-      if (/medio|inferior/.test(name) || !/superior|medio|inferior/.test(name)) add("upper-back");
-    }
-    if (/elevador de la escapula/.test(name)) add("traps");
-    if (/espalda media|espalda alta|romboides|toracica/.test(name)) add("upper-back");
-    if (/dorsal ancho|redondo mayor/.test(name)) add("lats");
-    if (/erectores|columna|multifidos/.test(name)) add("lower-back");
-    if (/gluteo/.test(name)) {
-      add("glutes");
-      if (/mayor/.test(name)) add("glutes-max");
-      if (/medio|menor/.test(name)) add("glutes-med");
-    }
-    if (/gluteo medio|gluteo menor|abductores|tensor de la fascia lata/.test(name)) add("outer-hips");
-    if (/flexores de cadera/.test(name)) add("hip-flexors");
-    if (/^cadera$/.test(name)) {
-      ["hip-flexors", "outer-hips", "glutes"].forEach(add);
-    }
-    if (/aductores|pectineo|gracil/.test(name)) add("adductors");
-    if (/cuadriceps/.test(name)) {
-      add("quads");
-      if (/recto femoral/.test(name)) add("quads-rectus");
-      if (/vasto lateral|externo/.test(name)) add("quads-lateral");
-      if (/vasto medial|interno/.test(name)) add("quads-medial");
-    }
-    if (/isquiosurales|biceps femoral|semitendinoso|semimembranoso/.test(name)) {
-      add("hamstrings");
-      if (/biceps femoral/.test(name)) add("hamstrings-lateral");
-      if (/semitendinoso|semimembranoso/.test(name)) add("hamstrings-medial");
-    }
-    if (/gastrocnemio|soleo|gemelos|pantorrilla/.test(name)) {
-      add("calves");
-      if (/medial|interno/.test(name)) add("calves-medial");
-      if (/lateral|externo/.test(name)) add("calves-lateral");
-    }
-    if (/tibial anterior|extensores del tobillo|tobillo/.test(name)) add("tibialis");
-    if (/cuerpo completo/.test(name)) {
-      [
-        "deltoid-front", "deltoid-side", "deltoid-rear", "chest-upper", "chest-mid",
-        "chest-lower", "biceps-long", "biceps-short", "brachialis", "front-arms", "triceps",
-        "forearms", "abs", "obliques", "traps", "upper-back", "lats", "lower-back",
-        "glutes", "outer-hips", "hip-flexors", "adductors", "quads", "hamstrings",
-        "calves", "tibialis",
-      ].forEach(add);
-    }
-    return regions;
-  }
+  const { normalize: normalizeMuscleName, regions: regionsForMuscle } = window.ArcaMuscleMap;
 
   function muscleLabelsForExercise(block, field) {
     const selectedOption = block.querySelector('select[name="exercise_id"] option:checked');
@@ -298,10 +200,98 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const caloriesInput = form.querySelector("[data-session-calories]");
+  const caloriesManual = form.querySelector('[name="calories_manual"]');
+  const caloriesHelp = form.querySelector("[data-calories-help]");
+  const bodyWeight = Number(form.dataset.bodyWeight) || 75;
+
+  function selectedExercise(block) {
+    return block.querySelector('select[name="exercise_id"] option:checked');
+  }
+
+  function syncExerciseMode(block) {
+    const timed = selectedExercise(block)?.dataset.type === "cardio";
+    block.classList.toggle("is-timed", timed);
+    block.querySelectorAll(".set-row").forEach((row) => {
+      ["weight", "reps", "duration"].forEach((field) => {
+        const input = fieldInput(row, field);
+        input.disabled = (field === "duration") !== timed;
+      });
+      fieldInput(row, "duration").required = timed;
+    });
+  }
+
+  // Valores MET del Compendium of Physical Activities 2024.
+  function metForExercise(option) {
+    const { slug, type } = option.dataset;
+    if (slug === "boxeo-ritmico-videojuego") return 5.8;
+    if (type === "cardio") return 7;
+    if (type === "movilidad") return 2.5;
+    if (["compuesto", "funcional", "olímpico"].includes(type)) return 5;
+    return 3.5;
+  }
+
+  function exerciseCalories(block) {
+    const option = selectedExercise(block);
+    if (!option) {
+      return 0;
+    }
+    const timed = option.dataset.type === "cardio";
+    const minutes = Array.from(block.querySelectorAll(".set-row")).reduce((total, row) => {
+      if (timed) {
+        return total + (Number(fieldInput(row, "duration").value) || 0);
+      }
+      // Unos 4 s por repeticion mas el descanso (90 s si no consta).
+      const reps = Number(fieldInput(row, "reps").value) || 0;
+      const rest = Number(fieldInput(row, "rest").value) || 90;
+      return total + (reps * 4 + rest) / 60;
+    }, 0);
+    return (metForExercise(option) * 3.5 * bodyWeight * minutes) / 200;
+  }
+
+  function syncCalories() {
+    let total = 0;
+    let completed = 0;
+    blocksContainer.querySelectorAll(".workout-exercise").forEach((block) => {
+      const done = isExerciseDone(block);
+      const calories = Math.round(exerciseCalories(block));
+      const label = block.querySelector("[data-exercise-calories]");
+      if (label) {
+        label.textContent = `${done ? "Consumidas" : "Estimadas al completar"}: ${calories} kcal`;
+      }
+      if (done) {
+        total += calories;
+        completed += 1;
+      }
+    });
+    if (!caloriesInput || !caloriesManual) {
+      return;
+    }
+    const manual = caloriesManual.value === "1";
+    if (!manual) {
+      caloriesInput.value = completed ? String(total) : "";
+    }
+    if (caloriesHelp) {
+      caloriesHelp.textContent = manual
+        ? `Valor manual. Borralo para volver al automatico (${total} kcal).`
+        : `Estimacion para ${bodyWeight} kg segun los ejercicios completados.`;
+    }
+  }
+
+  caloriesInput?.addEventListener("input", () => {
+    caloriesManual.value = caloriesInput.value === "" ? "0" : "1";
+    if (caloriesInput.value !== "") {
+      syncCalories();
+    }
+  });
+  caloriesInput?.addEventListener("change", syncCalories);
+
   function syncCompletedExercises() {
     const blocks = Array.from(blocksContainer.querySelectorAll(".workout-exercise"));
     const completedBlocks = blocks.filter(isExerciseDone);
     updateMuscleMap(completedBlocks);
+    blocks.forEach(syncExerciseMode);
+    syncCalories();
     if (exerciseProgress) {
       exerciseProgress.textContent = `${blocks.length - completedBlocks.length} de ${blocks.length}`;
     }
@@ -347,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function copyFieldValueToRows(block, sourceInput) {
-    if (!["weight", "reps"].includes(sourceInput.dataset.setField) || sourceInput.value === "") {
+    if (!["weight", "reps", "duration"].includes(sourceInput.dataset.setField) || sourceInput.value === "") {
       return;
     }
 
@@ -372,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    ["weight", "reps"].forEach((field) => {
+    ["weight", "reps", "duration"].forEach((field) => {
       const sourceInput = fieldInput(sourceRow, field);
       const targetInput = fieldInput(targetRow, field);
       if (sourceInput && targetInput && sourceInput.value !== "") {
@@ -383,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function applySetValues(row, values) {
-    ["weight", "reps", "rest", "notes"].forEach((field) => {
+    ["weight", "reps", "duration", "rest", "notes"].forEach((field) => {
       const input = fieldInput(row, field);
       if (input && Object.prototype.hasOwnProperty.call(values, field)) {
         input.value = values[field] ?? "";
@@ -433,11 +423,14 @@ document.addEventListener("DOMContentLoaded", () => {
         addSet(clone, null, { copyPrevious: false, reindex: false });
       }
     } else {
+      if (options.exerciseId) {
+        clone.querySelector('select[name="exercise_id"]').value = options.exerciseId;
+      }
       addSet(clone, null, { reindex: false });
     }
 
     if (options.init !== false) {
-      window.ArcaSearchableSelect?.init(clone);
+      window.ArcaExercisePicker?.init(clone);
       window.ArcaExerciseMedia?.init(clone);
     }
     reindexBlocks();
@@ -463,6 +456,8 @@ document.addEventListener("DOMContentLoaded", () => {
       savedAt: new Date().toISOString(),
       date: formFieldValue("date"),
       notes: formFieldValue("notes"),
+      calories: caloriesManual?.value === "1" ? formFieldValue("calories") : "",
+      calories_manual: caloriesManual?.value || "0",
       saved_routine_id: formFieldValue("saved_routine_id") || routinePickerValue("routine_id"),
       routine_day_name: formFieldValue("routine_day_name"),
       routine_day_id: routinePickerValue("routine_day_id"),
@@ -472,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
         sets: Array.from(block.querySelectorAll(".set-row")).map((row) => ({
           weight: fieldInput(row, "weight")?.value || "",
           reps: fieldInput(row, "reps")?.value || "",
+          duration: fieldInput(row, "duration")?.value || "",
           rest: fieldInput(row, "rest")?.value || "",
           notes: fieldInput(row, "notes")?.value || "",
           done: isSetDone(row),
@@ -566,6 +562,10 @@ document.addEventListener("DOMContentLoaded", () => {
     isRestoring = true;
     setFormFieldValue("date", draft.date);
     setFormFieldValue("notes", draft.notes);
+    if (draft.calories_manual !== undefined) {
+      setFormFieldValue("calories_manual", draft.calories_manual);
+      setFormFieldValue("calories", draft.calories);
+    }
     setFormFieldValue("saved_routine_id", draft.saved_routine_id);
     setFormFieldValue("routine_day_name", draft.routine_day_name);
     const daySelect = document.querySelector('[data-routine-picker] [name="routine_day_id"]');
@@ -658,6 +658,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     copyFieldValueToRows(block, target);
+    syncCalories();
   }
 
   blocksContainer.addEventListener("input", handleSetFieldUpdate);
@@ -673,6 +674,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     applyLastWeightToOpenSets(block);
+    syncExerciseMode(block);
+    block.querySelectorAll(".set-row").forEach((row) => {
+      const duration = fieldInput(row, "duration");
+      if (!duration.disabled && !duration.value) {
+        duration.value = "10";
+      }
+      const reps = fieldInput(row, "reps");
+      if (!reps.disabled && !Number(reps.value)) {
+        reps.value = "10";
+      }
+    });
     syncCompletedExercises();
   });
 
@@ -685,8 +697,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   addExerciseButton.addEventListener("click", () => {
-    addExercise();
-    scheduleDraftSave();
+    window.ArcaExercisePicker.open(exerciseTemplate.content.querySelector("select"), (exerciseId) => {
+      const block = addExercise(null, { exerciseId });
+      scheduleDraftSave();
+      block.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   });
 
   showCompletedButton?.addEventListener("click", () => {
@@ -713,7 +728,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       block.querySelectorAll(".set-row").forEach(syncSetDoneState);
     });
-    window.ArcaSearchableSelect?.init(blocksContainer);
+    window.ArcaExercisePicker?.init(blocksContainer);
     window.ArcaExerciseMedia?.init(blocksContainer);
     reindexBlocks();
   }
