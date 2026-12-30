@@ -13,6 +13,7 @@
 
   let dialog = null;
   let current = null;
+  let zone = "";
 
   function normalize(value) {
     return (value || "")
@@ -54,22 +55,72 @@
           <select data-picker-muscle aria-label="Músculo"></select>
           <select data-picker-equipment aria-label="Tipo de ejercicio"></select>
         </div>
+        <div class="exercise-picker-zone">
+          <button type="button" class="button secondary compact" data-picker-body aria-pressed="false">Elegir en el cuerpo</button>
+          <button type="button" class="button ghost compact" data-picker-zone hidden></button>
+        </div>
         <div class="exercise-picker-status">
           <small data-picker-count aria-live="polite"></small>
           <button type="button" class="button ghost compact" data-picker-reset>Limpiar filtros</button>
         </div>
       </div>
+      <div class="exercise-picker-body" data-picker-map hidden>
+        <p class="muted">Toca el músculo que quieres trabajar.</p>
+      </div>
       <div class="exercise-picker-results" data-picker-results></div>`;
     document.body.appendChild(dialog);
+
+    const bodyButton = dialog.querySelector("[data-picker-body]");
+    const bodyTemplate = document.querySelector("#bodyMapTemplate");
+    bodyButton.hidden = !bodyTemplate;
+    if (bodyTemplate) {
+      const map = dialog.querySelector("[data-picker-map]");
+      map.appendChild(bodyTemplate.content.cloneNode(true));
+      map.querySelectorAll(".muscle-region").forEach((path) => {
+        const name = window.ArcaMuscleMap.zoneOf(path);
+        if (!name) return;
+        path.setAttribute("tabindex", "0");
+        path.setAttribute("role", "button");
+        path.setAttribute("aria-label", name);
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+        title.textContent = name;
+        path.appendChild(title);
+        const pick = () => {
+          dialog.querySelector("[data-picker-muscle]").value = "";
+          setZone(name);
+          showMap(false);
+          render();
+        };
+        path.addEventListener("click", pick);
+        path.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            pick();
+          }
+        });
+      });
+      map.querySelectorAll("svg").forEach((svg) => svg.removeAttribute("aria-hidden"));
+    }
+    bodyButton.addEventListener("click", () => showMap(dialog.querySelector("[data-picker-map]").hidden));
+    dialog.querySelector("[data-picker-zone]").addEventListener("click", () => {
+      setZone("");
+      render();
+    });
+    dialog.querySelector("[data-picker-muscle]").addEventListener("change", () => setZone(""));
 
     dialog.querySelector("[data-picker-close]").addEventListener("click", () => dialog.close());
     dialog.querySelector("[data-picker-reset]").addEventListener("click", () => {
       dialog.querySelectorAll("[data-picker-search], .exercise-picker-filters select").forEach((field) => {
         field.value = "";
       });
+      setZone("");
+      showMap(false);
       render();
     });
-    dialog.querySelector("[data-picker-search]").addEventListener("input", render);
+    dialog.querySelector("[data-picker-search]").addEventListener("input", () => {
+      showMap(false);
+      render();
+    });
     dialog.querySelector("[data-picker-search]").addEventListener("keydown", (event) => {
       if (event.key === "Enter") event.preventDefault();
     });
@@ -82,6 +133,24 @@
     });
   }
 
+  function showMap(visible) {
+    dialog.querySelector("[data-picker-map]").hidden = !visible;
+    dialog.querySelector("[data-picker-results]").hidden = visible;
+    const button = dialog.querySelector("[data-picker-body]");
+    button.textContent = visible ? "Ver la lista" : "Elegir en el cuerpo";
+    button.setAttribute("aria-pressed", String(visible));
+  }
+
+  function setZone(name) {
+    zone = name;
+    const chip = dialog.querySelector("[data-picker-zone]");
+    chip.hidden = !name;
+    chip.textContent = `Zona: ${name} ✕`;
+    dialog.querySelectorAll("[data-picker-map] .muscle-region").forEach((path) => {
+      path.classList.toggle("is-primary", Boolean(name) && window.ArcaMuscleMap.zoneOf(path) === name);
+    });
+  }
+
   function render() {
     const tokens = normalize(dialog.querySelector("[data-picker-search]").value).split(/\s+/).filter(Boolean);
     const muscle = dialog.querySelector("[data-picker-muscle]").value;
@@ -91,6 +160,7 @@
     const matches = current.options.filter((option) => {
       const text = normalize(`${option.textContent} ${option.dataset.meta} ${option.dataset.category}`);
       return (!muscle || option.dataset.category === muscle)
+        && (!zone || window.ArcaMuscleMap.worksZone(option.dataset.primaryMuscle, zone))
         && (!equipment || equipmentGroups(option).includes(equipment))
         && tokens.every((token) => text.includes(token));
     });
@@ -133,6 +203,7 @@
     fillFilter(dialog.querySelector("[data-picker-muscle]"), "Todos los músculos", muscles);
     fillFilter(dialog.querySelector("[data-picker-equipment]"), "Todos los tipos", groups);
     dialog.querySelector("[data-picker-search]").value = "";
+    showMap(false);
     render();
     dialog.showModal();
   }

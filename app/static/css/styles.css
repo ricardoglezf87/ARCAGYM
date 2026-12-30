@@ -2501,3 +2501,49 @@ legend {
     grid-template-columns: 1fr;
   }
 }
+
+.muscle-profile {
+  display: grid;
+  gap: 10px;
+  max-width: 620px;
+  margin-bottom: 18px;
+}
+
+.exercise-picker-zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exercise-picker-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  text-align: center;
+}
+
+.exercise-picker-body[hidden],
+.exercise-picker-results[hidden] {
+  display: none;
+}
+
+.exercise-picker-body .muscle-map.muscle-overlay {
+  pointer-events: none;
+}
+
+.exercise-picker-body .muscle-region {
+  cursor: pointer;
+  pointer-events: all;
+  outline: none;
+}
+
+.exercise-picker-body .muscle-region:hover,
+.exercise-picker-body .muscle-region:focus-visible {
+  fill: rgba(47, 111, 78, 0.55);
+  stroke: var(--primary);
+  opacity: 1;
+}
+
+.exercise-picker-zone [hidden] {
+  display: none;
+}

@@ -13,7 +13,7 @@
     const link = preview.querySelector("[data-exercise-preview-link]");
     const imageUrl = option?.dataset.imageUrl || "";
     const isTogglePreview = preview.dataset.exercisePreviewMode === "toggle";
-    const canShow = Boolean(option && option.value && imageUrl);
+    const canShow = Boolean(option && option.value);
 
     preview.hidden = !canShow || (isTogglePreview && preview.dataset.previewOpen !== "true");
     if (name) {
@@ -45,7 +45,7 @@
       toggle.hidden = !canShow;
       toggle.disabled = !canShow;
       toggle.setAttribute("aria-expanded", String(!preview.hidden));
-      toggle.textContent = preview.hidden ? "Ver imagen" : "Ocultar imagen";
+      toggle.textContent = preview.hidden ? "Ver detalle" : "Ocultar detalle";
     }
   }
 

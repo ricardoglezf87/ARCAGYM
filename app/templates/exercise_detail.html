@@ -22,6 +22,17 @@
       {% endif %}
     </div>
 
+    <h2>Músculos trabajados</h2>
+    <div class="muscle-profile" data-muscle-profile data-primary="{{ exercise.primary_muscle }}" data-secondary="{{ exercise.secondary_muscles or '' }}">
+      <div class="muscle-map-legend">
+        <span><i class="muscle-legend-primary"></i><b>Principal:</b> {{ exercise.primary_muscle }}</span>
+        {% if exercise.secondary_muscles %}
+          <span><i class="muscle-legend-secondary"></i><b>Secundario:</b> {{ exercise.secondary_muscles.split("\n")|join(", ") }}</span>
+        {% endif %}
+      </div>
+      {% include "_muscle_map.html" %}
+    </div>
+
     <h2>Instrucciones</h2>
     <ol>
       {% for line in exercise.instructions|split_lines %}
