@@ -82,6 +82,23 @@
   </article>
 </section>
 
+{% if traffic_light %}
+  <section class="traffic-light">
+    <div class="section-title"><h2>Semáforo de progreso</h2></div>
+    <div class="list-stack">
+      {% for row in traffic_light %}
+        <a class="list-item traffic-row" data-status="{{ row.status }}" href="/exercises/{{ row.id }}">
+          <div>
+            <strong>{{ row.name }}</strong>
+            <p>{{ row.label }} · última: {{ row.last }} ({{ row.last_date }})</p>
+            <p>Siguiente objetivo: {{ row.title }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
 <section class="charts-grid">
   <div class="chart-panel">
     <h2>Volumen semanal</h2>
